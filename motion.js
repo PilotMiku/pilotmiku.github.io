@@ -1,30 +1,112 @@
 (() => {
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   const easing = "cubic-bezier(.16,1,.3,1)";
-  const reveal = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
-      const el = entry.target;
-      reveal.unobserve(el);
-      if (motion.matches) continue;
-      if (el.matches(".project-list li")) {
-        const slot = [...el.parentNode.children].indexOf(el);
-        const side = slot % 2 ? 1 : -1;
-        const offset = innerWidth > 700 ? -48 * side : 32 * side;
-        el.animate([
-          { opacity: 0, transform: `perspective(980px) translate(${offset}%,100px) rotateY(${side * 54}deg) rotate(${-side * 19}deg) scale(.6)` },
-          { opacity: 1, transform: `perspective(980px) translate(${side * 2}%, -8px) rotate(${side * 2}deg)`, offset: .72 },
-          { opacity: 1, transform: "none" }
-        ], { duration: 1020, delay: (slot % 2) * 85, easing: "cubic-bezier(.24,.68,.22,1)", fill: "backwards" });
-        continue;
-      }
-      el.animate([
+  const header = document.getElementById("site-header");
+  const mobile = matchMedia("(max-width: 700px)");
+  const targets = [...document.querySelectorAll(
+    ".hero-copy > *, .profile-photo, .project-list li, .section h2, .timeline li"
+  )];
+
+  function popAnimation(el) {
+    let frames, duration = 770, delay = 0;
+    if (el.matches(".project-list li")) {
+      const slot = [...el.parentNode.children].indexOf(el);
+      const side = slot % 2 ? 1 : -1;
+      const offset = mobile.matches ? 32 * side : -48 * side;
+      frames = [
+        { opacity: 0, transform: `perspective(980px) translate(${offset}%,100px) rotateY(${side * 54}deg) rotate(${-side * 19}deg) scale(.6)` },
+        { opacity: 1, transform: `perspective(980px) translate(${side * 2}%, -8px) rotate(${side * 2}deg)`, offset: .72 },
+        { opacity: 1, transform: "none" }
+      ];
+      duration = 930;
+      delay = mobile.matches ? 0 : (slot % 2) * 75;
+    } else if (el.matches(".profile-photo")) {
+      frames = [
+        { clipPath: "inset(46% 42% round 45px)", filter: "blur(13px)" },
+        { clipPath: "inset(0 round 50%)", filter: "blur(0)" }
+      ];
+      duration = 1050;
+    } else if (el.matches(".hero-copy > *")) {
+      frames = [
+        { opacity: 0, transform: "translateY(44px) skewY(5deg)", filter: "blur(10px)" },
+        { opacity: 1, transform: "none", filter: "none" }
+      ];
+      delay = [...el.parentNode.children].indexOf(el) * 80;
+    } else {
+      frames = [
         { opacity: 0, transform: "perspective(900px) translateY(55px) rotateX(-12deg)" },
         { opacity: 1, transform: "none" }
-      ], { duration: 830, fill: "backwards", easing });
+      ];
     }
-  });
-  document.querySelectorAll(".project-list li, .section h2, .timeline li").forEach(el => reveal.observe(el));
+    const animation = el.animate(frames, {
+      duration, delay, fill: "backwards", easing: "cubic-bezier(.28,.06,.18,1)"
+    });
+    animation.pause();
+    animation.currentTime = 0;
+    return animation;
+  }
+
+  // Measure layout boxes, never the animated bounds: a flying card must not
+  // change its own threshold. Reversing the same playhead also handles flicks.
+  let items = [], pending = 0;
+  function updatePops() {
+    pending = 0;
+    if (motion.matches) return;
+    const bar = header.getBoundingClientRect();
+    const top = scrollY + (mobile.matches ? 0 : bar.bottom);
+    const bottom = scrollY + (mobile.matches ? bar.top : innerHeight);
+    for (const item of items) {
+      const { el, animation, start, height } = item;
+      const visible = Math.min(start + height, bottom) - Math.max(start, top);
+      const ratio = visible / Math.max(1, Math.min(height, bottom - top));
+      const focused = el.contains(document.activeElement);
+      const show = focused || ratio >= (item.shown ? .4 : .6);
+      if (show === item.shown) {
+        if (focused && animation.playState === "running") animation.finish();
+        continue;
+      }
+      item.shown = show;
+      el.toggleAttribute("data-pop-hidden", !show);
+      animation.playbackRate = show ? 1 : -1.9;
+      if (focused || (!show && ratio <= 0)) animation.finish();
+      else animation.play();
+    }
+  }
+  function requestPops() {
+    if (!pending && !motion.matches) pending = requestAnimationFrame(updatePops);
+  }
+  function measurePops() {
+    for (const item of items) {
+      let start = 0;
+      for (let node = item.el; node; node = node.offsetParent) start += node.offsetTop;
+      item.start = start;
+      item.height = item.el.offsetHeight;
+    }
+    requestPops();
+  }
+  function configurePops() {
+    for (const { el, animation } of items) {
+      animation.cancel();
+      el.removeAttribute("data-pop-hidden");
+    }
+    items = [];
+    if (motion.matches) return;
+    items = targets.map(el => {
+      el.setAttribute("data-pop-hidden", "");
+      return { el, animation: popAnimation(el), shown: false };
+    });
+    measurePops();
+  }
+  const popSizes = new ResizeObserver(measurePops);
+  popSizes.observe(document.body);
+  for (const el of targets) popSizes.observe(el);
+  addEventListener("scroll", requestPops, { passive: true });
+  addEventListener("resize", measurePops);
+  document.addEventListener("focusin", requestPops);
+  document.addEventListener("focusout", requestPops);
+  mobile.addEventListener("change", configurePops);
+  motion.addEventListener("change", configurePops);
+  configurePops();
 
   const projects = document.querySelector(".project-list");
   projects.addEventListener("pointermove", event => {

@@ -79,3 +79,81 @@
     glass.addEventListener("pointerleave", () => glass.style.removeProperty("--shine"));
   }
 })();
+
+// Hold a mobile tab to slide the glass indicator between sections.
+(() => {
+  const nav = document.getElementById("site-nav");
+  const tabs = [...nav.querySelectorAll("a")];
+  const mobile = matchMedia("(max-width: 700px)");
+  let press, timer, suppressUntil = 0;
+
+  function preview(x, y) {
+    const rect = nav.getBoundingClientRect();
+    const width = rect.width / tabs.length;
+    const outside = y < rect.top - 46 || y > rect.bottom + 28 ||
+      x < rect.left - 20 || x > rect.right + 10;
+    const center = Math.max(width / 2, Math.min(rect.width - width / 2, x - rect.left));
+    press.target = outside ? null : tabs[Math.floor(center / width)];
+    nav.style.setProperty("--lens-x", center - width / 2 + "px");
+    nav.style.setProperty("--lens-width", width + "px");
+    nav.classList.toggle("outside", outside);
+    for (const tab of tabs) tab.classList.toggle("preview", tab === press.target);
+  }
+
+  function reset() {
+    if (!press) return;
+    clearTimeout(timer);
+    const { id, active } = press;
+    press = null;
+    if (active) suppressUntil = performance.now() + 550;
+    if (nav.hasPointerCapture(id)) nav.releasePointerCapture(id);
+    nav.classList.remove("sliding", "outside");
+    for (const tab of tabs) tab.classList.remove("preview");
+  }
+
+  nav.addEventListener("pointerdown", event => {
+    if (!mobile.matches || !event.isPrimary || event.button !== 0 || !event.target.closest("a")) return;
+    reset();
+    suppressUntil = 0;
+    press = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    timer = setTimeout(() => {
+      press.active = true;
+      nav.setPointerCapture(press.id);
+      preview(press.x, press.y);
+      nav.classList.add("sliding");
+    }, 320);
+  });
+  nav.addEventListener("pointermove", event => {
+    if (event.pointerId !== press?.id) return;
+    if (press.active) preview(event.clientX, event.clientY);
+    else if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 10) {
+      suppressUntil = performance.now() + 550;
+      reset();
+    }
+  });
+  nav.addEventListener("pointerup", event => {
+    if (event.pointerId !== press?.id) return;
+    if (press.active) preview(event.clientX, event.clientY);
+    const target = press.target;
+    reset();
+    target?.click();
+  });
+  nav.addEventListener("click", event => {
+    if (event.detail && performance.now() < suppressUntil) event.preventDefault();
+  }, true);
+  nav.addEventListener("contextmenu", event => {
+    if (mobile.matches && press) event.preventDefault();
+  });
+  nav.addEventListener("dragstart", event => {
+    if (mobile.matches) event.preventDefault();
+  });
+  nav.addEventListener("pointerleave", () => { if (!press?.active) reset(); });
+  nav.addEventListener("pointercancel", reset);
+  nav.addEventListener("lostpointercapture", event => {
+    // Touch capture moves from the pressed link to the nav on long press.
+    if (event.pointerId === press?.id && !nav.hasPointerCapture(event.pointerId)) reset();
+  });
+  window.addEventListener("blur", reset);
+  window.addEventListener("resize", reset);
+  document.addEventListener("visibilitychange", reset);
+})();
