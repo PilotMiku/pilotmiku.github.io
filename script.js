@@ -52,6 +52,7 @@
   const interval = Number.isFinite(config.slideshowInterval) ? Math.max(3000, config.slideshowInterval) : 3000;
   const sizes = "(max-width: 760px) 60vw, 660px";
   const cache = new Map();
+  let orbit;
   let index = 0;
   let timer;
   let busy = false;
@@ -124,6 +125,7 @@
   function updateSelection() {
     const photo = photos[index];
     title.textContent = photo.title;
+    orbit?.select(index);
     counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
     counter.setAttribute("aria-label", `当前第 ${index + 1} 张，共 ${photos.length} 张`);
     [...thumbnails.children].forEach((button, photoIndex) => { button.setAttribute("aria-pressed", String(photoIndex === index)); });
@@ -165,7 +167,7 @@
 
   function schedule() {
     window.clearTimeout(timer);
-    if (!userPaused && !hovering && !focused && visible && !document.hidden && !busy && !failed && !lightbox.open) {
+    if (!orbit?.dragging && !userPaused && !hovering && !focused && visible && !document.hidden && !busy && !failed && !lightbox.open) {
       timer = window.setTimeout(() => { void showPhoto(index + 1, false); }, interval);
     }
   }
@@ -187,7 +189,7 @@
     const photoIndex = wrapIndex(requestedIndex);
     if (photoIndex === index) return;
     const direction = photoIndex === wrapIndex(index + 1) ? 1 : photoIndex === wrapIndex(index - 1) ? -1 : 0;
-    const shouldAnimate = animate && direction !== 0 && !lightbox.open && !motionPreference.matches;
+    const shouldAnimate = !orbit?.enabled && animate && direction !== 0 && !lightbox.open && !motionPreference.matches;
     const focusedSlide = slides.includes(document.activeElement) ? document.activeElement : null;
     setBusy(true);
     window.clearTimeout(timer);
@@ -306,6 +308,10 @@
   document.getElementById("photo-overview").hidden = false;
   document.getElementById("gallery-help").textContent = `点中间的照片看大图，点两侧的预览或左右滑动可以换照片。自动播放时每张约 ${interval / 1000} 秒。`;
   gallery.querySelector(".gallery-controls").hidden = false;
+  orbit = window.createPhotoOrbit?.({
+    photos, variant, schedule, openLightbox, showPhoto,
+    current: () => index, busy: () => busy || lightbox.open
+  });
   updateSlides();
   updateSelection();
 

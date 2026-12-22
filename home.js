@@ -49,9 +49,17 @@
   const header = get("site-header");
   const links = [...get("site-nav").children];
   const sections = links.map(link => document.querySelector(link.hash));
+  const progress = header.querySelector(".appearance");
+  const timeline = document.querySelector(".timeline");
   function markSection() {
     const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * .36);
-    const atBottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 3;
+    const distance = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+    const atBottom = scrollY >= distance - 3;
+    const bounds = timeline.getBoundingClientRect();
+    const fraction = Math.min(1, Math.max(0, (innerHeight * .75 - bounds.top) / bounds.height));
+    const read = atBottom ? 1 : Math.max(0, scrollY / distance);
+    progress.style.setProperty("--read", read * 360 + "deg");
+    timeline.style.setProperty("--path", motion.matches ? 1 : fraction);
     links.forEach((link, i) => {
       if (i === (atBottom ? links.length - 1 : index)) link.setAttribute("aria-current", "location");
       else link.removeAttribute("aria-current");
@@ -59,6 +67,8 @@
   }
   addEventListener("scroll", markSection, { passive: true });
   addEventListener("resize", markSection);
+  motion.addEventListener("change", markSection);
+  new ResizeObserver(markSection).observe(document.body);
   markSection();
   for (const glass of [header, document.querySelector(".gallery-controls")]) {
     glass.addEventListener("pointermove", event => {

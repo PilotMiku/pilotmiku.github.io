@@ -22,16 +22,19 @@
   <meta name="twitter:image:alt" content="花树下的 CanoeChen">
   <meta name="theme-color" content="#f4f7fb">
   <title>CanoeChen 的主页</title>
-  <link rel="icon" href="./favicon.ico" sizes="16x16 32x32 48x48 64x64" type="image/x-icon">
-  <link rel="apple-touch-icon" href="./images/site-emblem.png" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=20">
+  <link rel="icon" href="./favicon.ico?v=2" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
+  <link rel="icon" href="./images/mark.svg" type="image/svg+xml" sizes="any">
+  <link rel="apple-touch-icon" href="./images/touch-icon.png" sizes="180x180">
+  <link rel="stylesheet" href="./styles.css?v=25">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
-  <script src="./script.js?v=7" defer></script>
-  <script src="./appearance.js"></script>
-  <script src="./home.js?v=3" defer></script>
-  <script src="./motion.js?v=2" defer></script>
+  <script src="./photo-orbit.js" defer></script>
+  <script src="./script.js?v=8" defer></script>
+  <script src="./appearance.js?v=2"></script>
+  <script src="./home.js?v=6" defer></script>
+  <script src="./motion.js?v=8" defer></script>
+  <script src="./orbit.js?v=3" defer></script>
 </head>
 <body>
   <svg class="nav-glass-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -48,7 +51,8 @@
   <a class="skip-link" href="#main">跳转到正文</a>
   <header id="site-header" class="site-header wrap surface-glass">
     <span class="nav-glass-bevel" aria-hidden="true"></span>
-    <a class="brand" href="#" aria-label="返回首页"><img class="brand-icon" src="./images/site-emblem.png" alt="" width="34" height="34"><span data-name>CanoeChen</span></a>
+    <span class="nav-sky" aria-hidden="true"><i></i><i></i><i></i></span>
+    <a class="brand" href="#" aria-label="返回首页"><img class="brand-icon" src="./images/mark.svg" alt="" width="34" height="34"><span data-name>CanoeChen</span></a>
     <nav id="site-nav" aria-label="主导航">
       <a href="#interests"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3"/></svg>摄影</a>
       <a href="#projects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>项目</a>
@@ -56,16 +60,21 @@
       <a href="#about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>关于</a>
       <a href="#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m5 8 7 5 7-5"/></svg>联系</a>
     </nav>
-    <button class="appearance" popovertarget="settings" aria-label="外观设置" title="外观设置"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
+    <button class="appearance" popovertarget="settings" aria-label="外观设置" title="外观设置">
+      <span class="read-arc" aria-hidden="true"></span>
+      <span class="read-star" aria-hidden="true"></span>
+      <svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
   </header>
   <div id="settings" popover class="surface-overlay">
     <label>外观<select id="mode"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select></label>
     <label>玻璃浓度<input type="range" id="tint" min="0" max="100" value="45"></label>
     <small>清透<span>浓郁</span></small>
+    <label class="fx-setting">星轨特效<input id="effects" type="checkbox" checked></label>
   </div>
 
   <main id="main" tabindex="-1">
     <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="sky" aria-hidden="true"><canvas id="ribbons"></canvas></div>
       <span id="nav-scroll-marker" aria-hidden="true"></span>
       <div class="hero-copy">
         <p class="eyebrow">重庆人　/　东北大学在读</p>
@@ -75,13 +84,24 @@
       </div>
 
       <figure class="field-note">
+        <div class="dial" aria-hidden="true"></div>
         <img class="profile-photo" src="./images/profile-960.webp" srcset="./images/profile-480.webp 480w, ./images/profile-960.webp 960w" sizes="(max-width: 700px) min(420px, calc(100vw - 2 * max(16px, 4vw))), min(42vw, 454px)" alt="花树下戴着眼镜的人像" width="960" height="960" fetchpriority="high">
-        <figcaption>CanoeChen　 /　 01</figcaption>
+        <div class="orbit" aria-hidden="true"><i></i></div>
+        <button class="ignite" aria-label="触发星轨动画" title="触发星轨动画" hidden>
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32"><path fill="currentColor" d="M17 0Q18 14 32 16Q18 18 15 32Q14 18 0 16Q14 14 17 0"/></svg>
+        </button>
       </figure>
     </section>
 
     <section id="interests" tabindex="-1" class="section wrap interests-section" aria-labelledby="interests-title">
-      <div class="section-heading"><h2 id="interests-title">摄影作品</h2></div>
+      <div class="section-heading photo-heading">
+        <h2 id="interests-title">摄影作品</h2>
+        <button id="orbit-mode" hidden aria-pressed="false" aria-controls="photography">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="7"/><ellipse cx="12" cy="12" rx="11" ry="3.5" transform="rotate(-32 12 12)"/>
+          </svg>星轨画廊
+        </button>
+      </div>
       <figure id="photography" class="photo-gallery surface-content" aria-label="我的摄影作品" aria-roledescription="轮播" aria-describedby="gallery-help">
         <div class="gallery-stage">
           <button class="gallery-slide" type="button" data-position="-2" aria-label="红墙斜照" tabindex="-1" aria-hidden="true" disabled>
@@ -100,6 +120,7 @@
             <img class="gallery-image" src="./images/responsive/images12-800.webp" srcset="./images/responsive/images12-800.webp 800w, ./images/responsive/images12-1280.webp 1280w, ./images/web/images12.webp 1920w" sizes="(max-width: 760px) 60vw, 660px" alt="几根草穗映着夕阳，背景是一片树荫" width="1920" height="1277" loading="lazy" decoding="async">
           </button>
         </div>
+        <div id="photo-orbit" hidden role="group" aria-label="星轨画廊" aria-describedby="gallery-help"></div>
         <figcaption class="gallery-bottom">
           <div class="gallery-caption"><h3 id="photo-title">三花凝眸</h3></div>
           <div class="gallery-controls surface-glass glass-clear" hidden>
@@ -122,28 +143,38 @@
     </section>
 
     <section id="projects" tabindex="-1" class="section wrap projects-section" aria-labelledby="projects-title">
-      <div class="section-heading"><h2 id="projects-title">开源项目</h2></div>
+      <div class="section-heading photo-heading">
+        <h2 id="projects-title">开源项目</h2>
+        <a class="all-repos" href="https://github.com/PilotMiku?tab=repositories" target="_blank" rel="noopener noreferrer">全部仓库 ↗</a>
+      </div>
       <ul class="project-list">
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim"><img src="./images/projects/camlenssim-home.jpg" alt="CamLensSim 网站首页：三维摄影场景与镜头参数控制" width="1440" height="810" loading="lazy" decoding="async"></a>
+          <a class="project-cover" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim"><img src="./images/projects/camlenssim-home.jpg?v=2" alt="CamLensSim 网站首页：三维摄影场景与镜头参数控制" width="1280" height="720" loading="lazy" decoding="async"></a>
           <span class="project-label">三维摄影模拟器 · 光圈 / 焦距</span>
           <h3>CamLensSim</h3>
           <p>我把相机搬进了浏览器。固定机位，改变焦距、光圈和对焦距离，实时观察视角和景深的变化。</p>
           <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim">启动模拟器 ↗</a><a href="https://github.com/PilotMiku/CamLensSim" target="_blank" rel="noopener noreferrer" aria-label="查看 CamLensSim 的 GitHub 仓库">GitHub ↗</a></div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas"><img src="./images/projects/cs-atlas-home.jpg" alt="CS Atlas 网站首页：计算机学习概览与分阶段学习地图" width="1440" height="810" loading="lazy" decoding="async"></a>
+          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas"><img src="./images/projects/cs-atlas-home.jpg?v=2" alt="CS Atlas 网站首页：计算机学习概览与分阶段学习地图" width="1280" height="720" loading="lazy" decoding="async"></a>
           <span class="project-label">计算机学习地图 · 路线 / 自测</span>
           <h3>CS_Atlas</h3>
           <p>这张地图串起了计算机课程的先后关系。每个阶段都有参考资料、练习和自测，也能记录学习进度。</p>
           <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas">打开地图 ↗</a><a href="https://github.com/PilotMiku/CS_Atlas" target="_blank" rel="noopener noreferrer" aria-label="查看 CS_Atlas 的 GitHub 仓库">GitHub ↗</a></div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习"><img src="./images/projects/knowact.webp" alt="知行学习网站的学习概览、练习与复习安排" width="960" height="1573" loading="lazy" decoding="async"></a>
+          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习"><img src="./images/projects/knowact.webp?v=2" alt="知行学习首页，星空背景上的陶行知名言和学习入口" width="1280" height="720" loading="lazy" decoding="async"></a>
           <span class="project-label">课程复习工具 · 练习 / 错题</span>
           <h3>知行学习</h3>
           <p>我想知道一道错题隔几天还能不能独立做出来。知行把章节练习、错题和复习安排放在了一起。</p>
           <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习网站">开始练习 ↗</a><a href="https://github.com/PilotMiku/KnowActAcademy" target="_blank" rel="noopener noreferrer" aria-label="查看知行学习的 GitHub 仓库">GitHub ↗</a></div>
+        </article></li>
+        <li><article class="project-card surface-content">
+          <a class="project-cover" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer" aria-label="在线游玩新生"><img src="./images/projects/neus-freshmen.jpg" alt="新生游戏首页，东北大学校门前的迎新拱门和入学手记" width="1280" height="720" loading="lazy" decoding="async"></a>
+          <span class="project-label">网页版视觉小说 · 校园故事</span>
+          <h3>新生</h3>
+          <p>第一次一个人到东北大学报到，接着是军训、早八，还有班群里回不完的“收到”。我把开学到第一次心理班会的这段日子，写成了一部视觉小说。</p>
+          <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer">在线游玩 ↗</a><a href="https://github.com/PilotMiku/NEUSfreshmen_Galgame" target="_blank" rel="noopener noreferrer" aria-label="查看新生的 GitHub 仓库">GitHub ↗</a></div>
         </article></li>
       </ul>
     </section>

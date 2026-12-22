@@ -29,7 +29,22 @@
         localStorage.setItem("glass", tint);
       } catch { /* Keep the in-memory preference. */ }
     }
-    select.addEventListener("change", save);
+    select.addEventListener("change", () => {
+      if (!document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        save();
+        return;
+      }
+      const bounds = select.getBoundingClientRect();
+      const x = bounds.left + bounds.width / 2;
+      const y = bounds.top + bounds.height / 2;
+      const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+      const transition = document.startViewTransition(save);
+      transition.ready.then(() => {
+        root.animate({
+          clipPath: [0, radius].map(r => `circle(${r}px at ${x}px ${y}px)`)
+        }, { duration: 780, easing: "cubic-bezier(.3,.02,.14,1)", pseudoElement: "::view-transition-new(root)" });
+      }).catch(() => { /* A newer theme change can skip the transition. */ });
+    });
     slider.addEventListener("input", save);
   });
 })();
