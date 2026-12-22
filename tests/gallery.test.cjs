@@ -61,7 +61,7 @@ function setup({ reducedMotion = true, failImage = () => false } = {}) {
     innerWidth: 390, devicePixelRatio: 2,
     addEventListener() {},
     matchMedia: () => ({ matches: reducedMotion, addEventListener() {} }),
-    setTimeout(fn, ms) { const id = ++timerId; timers.set(id, { fn, ms }); if (ms === 1250) queueMicrotask(() => { if (timers.delete(id)) fn(); }); return id; },
+    setTimeout(fn, ms) { const id = ++timerId; timers.set(id, { fn, ms }); if (ms === 760) queueMicrotask(() => { if (timers.delete(id)) fn(); }); return id; },
     clearTimeout(id) { timers.delete(id); },
     open() {},
   };
@@ -155,4 +155,18 @@ test('opening the viewer cancels autoplay and reduced motion starts paused', () 
   const reduced = setup();
   assert.equal(reduced.ids.get('photo-toggle').getAttribute('aria-pressed'), 'true');
   assert.ok(![...reduced.timers.values()].some(t => t.ms === 3000));
+});
+
+test('viewer opened from filtered thumbnails wraps within the selection', async () => {
+  const { ids } = setup();
+  ids.get('photo-overview').open = true;
+  const buttons = ids.get('photo-thumbnails').children;
+  buttons.forEach((button, i) => { button.hidden = ![0, 3].includes(i); });
+  buttons[3].emit('click'); await settle();
+  assert.equal(ids.get('photo-lightbox').dataset.photo, 'images15');
+  assert.equal(ids.get('lightbox-counter').textContent, '2 / 2');
+  ids.get('lightbox-next').emit('click'); await settle();
+  assert.equal(ids.get('lightbox-title').textContent, '三花凝眸');
+  ids.get('photo-lightbox').emit('keydown', { key: 'ArrowLeft' }); await settle();
+  assert.equal(ids.get('lightbox-title').textContent, '椅上一梦');
 });

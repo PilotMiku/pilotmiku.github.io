@@ -24,17 +24,6 @@
   } catch { /* 配置无效时保留静态联系方式。 */ }
 
   const siteHeader = document.getElementById("site-header");
-  const siteNav = document.getElementById("site-nav");
-  const sectionLinks = siteNav.querySelectorAll("a");
-  function updateCurrentSection() {
-    sectionLinks.forEach(link => {
-      if (link.hash === window.location.hash) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
-  }
-  window.addEventListener("hashchange", updateCurrentSection);
-  updateCurrentSection();
-
   if ("IntersectionObserver" in window) {
     const navObserver = new IntersectionObserver(([entry]) => {
       siteHeader.toggleAttribute("data-glass-resting", entry.isIntersecting);
@@ -109,8 +98,18 @@
     });
   }
 
+  const allIndices = photos.map((_, i) => i);
+  let viewerIndices = allIndices;
+  function stepPhoto(direction) {
+    if (!lightbox.open) return showPhoto(index + direction);
+    const position = viewerIndices.indexOf(index);
+    const count = viewerIndices.length;
+    return showPhoto(viewerIndices[(position + direction + count) % count], true, false);
+  }
+
   function updateLightbox() {
     const photo = photos[index];
+    lightbox.dataset.photo = photo.src.split("/").pop().replace(".webp", "");
     lightboxStatus.textContent = "";
     lightbox.style.setProperty("--lightbox-ratio", photo.width / photo.height);
     lightboxImage.width = photo.width;
@@ -118,7 +117,7 @@
     lightboxImage.src = photo.src;
     lightboxImage.alt = photo.alt;
     document.getElementById("lightbox-title").textContent = photo.title;
-    document.getElementById("lightbox-counter").textContent = `${index + 1} / ${photos.length}`;
+    document.getElementById("lightbox-counter").textContent = `${viewerIndices.indexOf(index) + 1} / ${viewerIndices.length}`;
     document.getElementById("photo-original").href = photo.src;
   }
 
@@ -207,7 +206,7 @@
         index = photoIndex;
         updateSlides();
         updateSelection();
-        await new Promise(resolve => window.setTimeout(resolve, 1250));
+        await new Promise(resolve => window.setTimeout(resolve, 760));
         const recycled = slides.find(slide => Math.abs(Number(slide.dataset.position)) > 2);
         if (recycled) {
           recycled.classList.add("is-recycling");
@@ -255,12 +254,13 @@
     }
   }
 
-  function openLightbox() {
+  function openLightbox(indices = allIndices) {
     if (busy) return;
     if (typeof lightbox.showModal !== "function") {
       window.open(photos[index].src, "_blank", "noopener,noreferrer");
       return;
     }
+    viewerIndices = indices;
     returnFocus = document.activeElement;
     updateLightbox();
     lightbox.showModal();
@@ -293,7 +293,12 @@
     const label = document.createElement("span");
     label.textContent = photo.title;
     button.append(image, label);
-    button.addEventListener("click", () => { void showPhoto(photoIndex, true, false); });
+    button.addEventListener("click", async () => {
+      await showPhoto(photoIndex, true, false);
+      if (index === photoIndex && document.getElementById("photo-overview").open && !button.hidden) {
+        openLightbox(allIndices.filter(i => !thumbnails.children[i].hidden));
+      }
+    });
     thumbnailFragment.append(button);
   });
   thumbnails.append(thumbnailFragment);
@@ -304,9 +309,19 @@
   updateSlides();
   updateSelection();
 
+  if (window.location?.search) {
+    const id = new URL(window.location.href).searchParams.get("photo");
+    const shared = photos.findIndex(photo => photo.src.endsWith("/" + id + ".webp"));
+    if (shared >= 0) {
+      showPhoto(shared, true, false).then(() => {
+        if (index === shared) openLightbox();
+      });
+    }
+  }
+
   previous.addEventListener("click", () => { void showPhoto(index - 1); });
   next.addEventListener("click", () => { void showPhoto(index + 1); });
-  open.addEventListener("click", openLightbox);
+  open.addEventListener("click", () => openLightbox());
   toggle.addEventListener("click", () => {
     if (failed) {
       failed = false;
@@ -319,8 +334,8 @@
     updateToggle();
     schedule();
   });
-  lightboxPrevious.addEventListener("click", () => { void showPhoto(index - 1, true, false); });
-  lightboxNext.addEventListener("click", () => { void showPhoto(index + 1, true, false); });
+  lightboxPrevious.addEventListener("click", () => { void stepPhoto(-1); });
+  lightboxNext.addEventListener("click", () => { void stepPhoto(1); });
   document.getElementById("lightbox-close").addEventListener("click", () => lightbox.close());
   lightbox.addEventListener("close", () => {
     document.body.classList.remove("lightbox-is-open");
@@ -336,7 +351,7 @@
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      void showPhoto(index + (event.key === "ArrowLeft" ? -1 : 1), true, !lightbox.open);
+      void stepPhoto(event.key === "ArrowLeft" ? -1 : 1);
     }
   }
   gallery.addEventListener("keydown", handleKeys);
@@ -355,7 +370,7 @@
       start = null;
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         suppressClickUntil = Date.now() + 500;
-        void showPhoto(index + (dx < 0 ? 1 : -1), true, !lightbox.open);
+        void stepPhoto(dx < 0 ? 1 : -1);
       }
     });
   }
