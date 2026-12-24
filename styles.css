@@ -784,7 +784,7 @@ main:focus, .section:focus { outline: none; }
   box-shadow: inset 0 1px 2px #ffffff61, 0 2px 6px #183b5d17;
   border-radius: var(--radius-pill);
 }
-.appearance, .updates button, #copy-email, #filters button {
+.appearance, #copy-email, #filters button {
   border: 0;
   background: none;
   color: inherit;
@@ -810,17 +810,12 @@ main:focus, .section:focus { outline: none; }
 #line { display: inline-block; font-weight: 600; color: var(--ink); }
 .github { align-self: center; padding: 10px; font-size: 14px; font-weight: 600; }
 .field-note { position: relative; }
-.github:hover, .updates :is(a,button):hover, .updates span,
+.github:hover,
 .lens-link a, #copy-email, .writing a { color: var(--accent); }
 .lens-link { margin-top: 18px; font-size: 15px; color: var(--muted); }
 #filters { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 0; }
 #filters button { border-radius: 25px; padding: 0 13px; font-size: 14px; }
 #filters button[aria-pressed=true], #filters button:hover { color: var(--accent); background: var(--tint); }
-.updates > * { display: flex; text-align: left; align-items: center; gap: 16px; }
-.updates > a, .updates > button { width: 100%; padding-block: 18px; }
-.updates > * + * { border-top: 1px solid var(--line); }
-.updates b { color: var(--muted); font-size: 14px; flex: none; }
-.updates span { margin-left: auto; }
 .writing { max-width: 680px; margin-block: 9vh; line-height: 1.95; font-size: 18px; }
 .writing h1 { font-size: clamp(28px,5vw,42px); line-height: 1.35; }
 .writing > * { margin-block: 24px; }
@@ -832,7 +827,6 @@ main:focus, .section:focus { outline: none; }
   #settings { inset: auto var(--gutter) var(--tab-bar-clearance) auto; }
   .hero-actions { gap: 6px; }
   .hero-actions a { padding-inline: 13px; }
-  .updates > * { gap: 9px; }
   .lightbox-toolbar { gap: 5px; }
   .lightbox-toolbar button { padding-inline: 6px; white-space: nowrap; }
 }
@@ -1355,7 +1349,7 @@ main {
   position: absolute;
   top: 64%;
   left: 83%;
-  width: max(44px, 24%);
+  width: max(52px, 32%);
   aspect-ratio: 1;
   padding: 0;
   border: none;
@@ -1363,24 +1357,56 @@ main {
   border-radius: 50%;
   translate: -50% -50%;
   transform: rotate(-32deg);
-  filter: drop-shadow(0 3px 4px #112b6959);
+  --nozzle: 2.25%;
 }
 .shuttle:enabled { pointer-events: auto; cursor: pointer; }
-.shuttle img { width: 100%; height: auto; }
-.shuttle::before {
+.shuttle img { width: 100%; height: auto; transform-origin: var(--nozzle) 50%; filter: drop-shadow(0 2px 2px #112b6966); }
+.shuttle-body {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: center;
+  isolation: isolate;
+  pointer-events: none;
+}
+.exhaust {
+  position: absolute;
+  z-index: -1;
+  /* Canvas origin is at (360, 60) in a 384 × 120 buffer. */
+  left: var(--nozzle);
+  top: 50%;
+  translate: -93.75% -50%;
+  width: 212%;
+  height: 60%;
+  transform-origin: 93.75% 50%;
+  transform: scaleX(var(--thrust, .48));
+}
+.shuttle-body::after {
   content: "";
   position: absolute;
-  right: 45%;
-  top: 25%;
-  width: 160%;
-  height: 50%;
-  transform-origin: 71% 50%;
-  transform: scaleX(var(--thrust, .38));
-  background:
-    radial-gradient(ellipse 27% 12% at 54% 50%, white, #bcffff 44%, transparent),
-    radial-gradient(ellipse 54% 38% at 61% 50%, #eaffff 7%, #49deff 32%, #167cff50 64%, transparent);
-  clip-path: polygon(0 48%, 75% 0, 75% 100%, 0 52%);
-  z-index: -1;
+  left: var(--nozzle);
+  top: 50%;
+  translate: -50% -50%;
+  width: 3%;
+  height: 12%;
+  border-radius: 50%;
+  background: #edffff;
+  box-shadow: 0 0 3px #4cffff, 0 0 7px #27bfff;
+}
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .shuttle.flying::before {
+    content: "";
+    position: absolute;
+    inset: -32% -65% -32% -105%;
+    pointer-events: none;
+    opacity: var(--warp, 0);
+    border-radius: 50%;
+    background:
+      radial-gradient(ellipse closest-side, transparent 58%, #6beaff1c 66%, #c2fbff9c 68%, #338aff45 70%, transparent 76%),
+      radial-gradient(ellipse closest-side, transparent 74%, #a879ff4a 79%, transparent 83%);
+    mask-image: linear-gradient(90deg, transparent 7%, #0006 42%, black 78%);
+    backdrop-filter: var(--flight-lens, saturate(1.6) blur(1px));
+  }
 }
 /* Keep the selection halo separate from the flight transform. */
 @media (prefers-reduced-motion: no-preference) {
@@ -1401,7 +1427,10 @@ main {
   }
   .shuttle:enabled:not(.flying):is(:focus-visible, :active) { --selected: 1; }
   .shuttle:enabled:not(.flying) {
-    --thrust: calc(.38 + .3 * var(--selected, 0));
+    --thrust: calc(.48 + .52 * var(--selected, 0));
+  }
+  .shuttle:not(.flying) .exhaust {
+    transition: transform 420ms cubic-bezier(.25, .7, .35, 1);
   }
   .shuttle img { scale: calc(1 + .08 * var(--selected, 0)); transition: scale 200ms var(--ease-out); }
   .shuttle:enabled:active img { scale: .94; transition-duration: 80ms; }
@@ -1415,11 +1444,21 @@ main {
 .shuttle.flying { pointer-events: none; }
 @media (max-width: 700px) {
   body::before { mask-image: radial-gradient(ellipse 74% 34% at 27% 26%, #0002, #0005 50%, #000); }
-  .voyage { left: auto; right: 0; top: max(-18px, 55px - 10vw); width: 41%; }
+  .voyage { left: auto; right: 0; top: max(-18px, 39px - 10vw); width: 41%; }
+  .exhaust { width: 184%; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .hero.live .saturn { animation: voyage 9s ease-in-out infinite alternate; }
-  @keyframes voyage { to { transform: translate(2%, 5%) rotate(3deg); } }
+  .hero.live .saturn { animation: planet-drift 7.6s ease-in-out infinite; }
+  .hero.live .shuttle-body { animation: shuttle-drift 4.8s ease-in-out infinite; }
+  .hero.live .flying .shuttle-body { animation-play-state: paused; }
+  @keyframes planet-drift {
+    0%, 100% { transform: translate(-1%, 2.8%) rotate(-1deg); }
+    50% { transform: translate(1%, -2.8%) rotate(1deg); }
+  }
+  @keyframes shuttle-drift {
+    0%, 100% { transform: translate(2%, -4%) rotate(-2deg); }
+    50% { transform: translate(-2%, 4%) rotate(2deg); }
+  }
 }
 @media print, (forced-colors: active) {
   body::before, .voyage { display: none; }
