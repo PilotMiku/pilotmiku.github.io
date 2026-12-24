@@ -25,7 +25,7 @@
   <link rel="icon" href="./favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
   <link rel="icon" href="./images/mark.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="./images/touch-icon.png?v=3" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=26">
+  <link rel="stylesheet" href="./styles.css?v=29">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
@@ -35,6 +35,7 @@
   <script src="./home.js?v=7" defer></script>
   <script src="./motion.js?v=9" defer></script>
   <script src="./orbit.js?v=3" defer></script>
+  <script src="./flight.js?v=2" defer></script>
 </head>
 <body>
   <svg class="nav-glass-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -75,6 +76,12 @@
   <main id="main" tabindex="-1">
     <section class="hero wrap" aria-labelledby="hero-title">
       <div class="sky" aria-hidden="true"><canvas id="ribbons"></canvas></div>
+      <div class="voyage">
+        <img class="saturn" src="./images/saturn.webp" alt="" width="640" height="400">
+        <button class="shuttle" type="button" aria-label="让飞船飞出并返航" title="点击飞行" disabled>
+          <img src="./images/voyage.svg?v=2" width="160" height="96" alt="">
+        </button>
+      </div>
       <span id="nav-scroll-marker" aria-hidden="true"></span>
       <div class="hero-copy">
         <p class="eyebrow">重庆人　/　东北大学在读</p>
