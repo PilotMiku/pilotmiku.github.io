@@ -122,10 +122,18 @@
     document.getElementById("photo-original").href = photo.src;
   }
 
+  // Crossfade two small previews behind the carousel, independent of slide recycling.
+  const stage = gallery.querySelector(".gallery-stage");
+  let ambient = "b";
   function updateSelection() {
     const photo = photos[index];
+    const previous = ambient;
+    ambient = previous === "a" ? "b" : "a";
+    stage.style.setProperty("--ambient-" + ambient, 'url("' + variant(photo, 320) + '")');
+    stage.style.setProperty("--light-" + previous, 0);
+    stage.style.setProperty("--light-" + ambient, .54);
     title.textContent = photo.title;
-    orbit?.select(index);
+    orbit?.select(index, lightbox.open);
     counter.textContent = `${String(index + 1).padStart(2, "0")} / ${String(photos.length).padStart(2, "0")}`;
     counter.setAttribute("aria-label", `当前第 ${index + 1} 张，共 ${photos.length} 张`);
     [...thumbnails.children].forEach((button, photoIndex) => { button.setAttribute("aria-pressed", String(photoIndex === index)); });
@@ -380,7 +388,7 @@
       }
     });
   }
-  enableSwipe(gallery.querySelector(".gallery-stage"));
+  enableSwipe(stage);
   enableSwipe(lightbox.querySelector(".lightbox-stage"));
   gallery.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") { hovering = true; schedule(); } });
   gallery.addEventListener("pointerleave", () => { hovering = false; schedule(); });

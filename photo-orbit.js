@@ -5,48 +5,97 @@ window.createPhotoOrbit = ({ photos, variant, schedule, openLightbox, showPhoto,
   const help = document.getElementById("gallery-help");
   const originalHelp = help.textContent;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 700px)");
   const count = photos.length;
   const cards = [];
   let position = 0, frame, drag, ignoreClick = 0;
+  let bank = 0, lift = 0, sweep = 0, arrival;
   const wrap = i => ((i % count) + count) % count;
 
-  // Project the ring onto an ellipse. Near cards fan out faster than distant ones.
-  function paint(value) {
+  // Separate the two nearest photos before they exchange depth. The incoming
+  // one rises above the outgoing one, even when the rotation reverses.
+  function paint(value, tilt = 0, bounce = 0, light = 0) {
     position = value;
+    bank = tilt;
+    lift = bounce;
+    sweep = light;
+    stage.style.setProperty("--sweep", (value * 360 / count + sweep) + "deg");
     const front = wrap(Math.round(value));
     cards.forEach((card, i) => {
       const angle = (i - value) * 2 * Math.PI / count;
       const z = Math.cos(angle), side = Math.sin(angle);
       const depth = (z + 1) / 2;
-      const scale = .25 + .33 * depth + .42 * depth ** 36;
-      card.style.left = (50 + 34 * side / (1 - .51 * z)) + "%";
-      card.style.top = (14 + 49 * depth) + "%";
+      const near = depth ** 20;
+      const fan = Math.tanh(8 * side) * near;
+      const rise = bank * fan;
+      const spread = (narrow.matches ? 17 : 10) * Math.abs(bank) * fan;
+      const scale = .25 + .33 * depth + (.42 + lift * .065) * depth ** 36 - .11 * Math.abs(bank) * near;
+      card.style.left = (50 + 34 * side / (1 - .51 * z) + spread) + "%";
+      card.style.top = (14 + 49 * depth - 9 * rise - 2 * lift * near) + "%";
       card.style.zIndex = Math.round(depth * 1000);
       card.firstChild.style.opacity = .5 + .5 * depth;
-      card.style.transform = `translate(-50%,-50%) perspective(650px) rotateY(${-side * 48}deg) rotateZ(${side * 9}deg) scale(${scale})`;
+      const yaw = -side * 48 - 23 * fan * Math.abs(bank);
+      const roll = side * 9 + 7 * bank * near;
+      card.style.transform = `translate(-50%,-50%) perspective(650px) rotateY(${yaw}deg) rotateX(${rise * 12}deg) rotateZ(${roll}deg) scale(${scale})`;
       card.toggleAttribute("data-front", i === front);
     });
   }
+  function stop() {
+    cancelAnimationFrame(frame);
+    arrival?.removeAttribute("data-arriving");
+    arrival = null;
+  }
+  function settle(index) {
+    stop();
+    paint(index);
+    // Retain the sharp outgoing image until it is safely behind the new one.
+    cards.forEach((card, i) => {
+      if (i !== index) setSource(i, 320);
+    });
+  }
+  function setSource(i, width) {
+    const image = cards[i].firstChild;
+    const src = variant(photos[i], width);
+    if (image.getAttribute("src") !== src) image.src = src;
+  }
   function select(index, instant = false) {
     if (stage.hidden) return;
-    cancelAnimationFrame(frame);
+    stop();
     const start = position;
     const distance = wrap(index - start + count / 2) - count / 2;
     const focused = stage.contains(document.activeElement);
     cards.forEach((card,i) => {
       card.tabIndex = i === index ? 0 : -1;
       card.setAttribute("aria-current", i === index ? "true" : "false");
-      const src = variant(photos[i], i === index ? 800 : 320);
-      if (card.firstChild.getAttribute("src") !== src) card.firstChild.src = src;
     });
+    setSource(index, 800);
     if (focused) cards[index].focus({ preventScroll: true });
-    if (instant || motion.matches || Math.abs(distance) < .01) return paint(index);
+    if (instant || motion.matches || Math.abs(distance) < .01) return settle(index);
     const begin = performance.now();
-    const duration = Math.min(1150, 460 + Math.abs(distance) * 85);
+    const duration = Math.min(1350, 490 + 360 * Math.sqrt(Math.abs(distance)));
+    const strength = Math.max(-1, Math.min(1, distance));
+    // Keep the intermediate photos on a flatter path during a long jump.
+    const arc = strength / Math.max(1, Math.abs(distance) / 2);
+    const initialBank = bank, initialLift = lift, initialSweep = sweep;
+    // The four light arcs repeat every quarter turn. Finish on that boundary
+    // so that resetting the extra rotation leaves the ring in the same place.
+    const endSweep = 90 * Math.round(initialSweep / 90 + strength);
+    arrival = cards[index];
+    arrival.style.setProperty("--flight-time", duration + "ms");
+    arrival.setAttribute("data-arriving", "");
     function spin(now) {
-      const t = Math.min(1, (now - begin) / duration);
-      paint(start + distance * (1 - (1 - t) ** 4));
-      if (t < 1) frame = requestAnimationFrame(spin);
+      const t = Math.max(0, (now - begin) / duration);
+      if (t >= 1) return settle(index);
+      const u = Math.min(1, t / .85);
+      const progress = u * u * (3 - 2 * u);
+      const blend = Math.max(0, 1 - t * 3);
+      const turn = arc * Math.sin(Math.PI * progress);
+      const rebound = Math.sin(Math.PI * Math.max(0, (t - .62) / .38)) ** 2;
+      paint(start + distance * progress,
+        initialBank * blend + turn,
+        initialLift * blend + rebound * Math.abs(strength),
+        initialSweep + (endSweep - initialSweep) * progress);
+      frame = requestAnimationFrame(spin);
     }
     frame = requestAnimationFrame(spin);
   }
@@ -73,7 +122,8 @@ window.createPhotoOrbit = ({ photos, variant, schedule, openLightbox, showPhoto,
   toggle.onclick = () => {
     const enabled = stage.hidden;
     if (!cards.length) build();
-    cancelAnimationFrame(frame);
+    stop();
+    stage.getAnimations().forEach(animation => animation.cancel());
     drag = null;
     stage.hidden = !enabled;
     classic.hidden = enabled;
@@ -101,15 +151,20 @@ window.createPhotoOrbit = ({ photos, variant, schedule, openLightbox, showPhoto,
     if (!drag.moved) {
       if (Math.abs(e.clientX - drag.x) < 7) return;
       stage.setPointerCapture(e.pointerId);
-      cancelAnimationFrame(frame);
+      stop();
       drag.start = position;
+      drag.bank = bank;
+      drag.lift = lift;
+      drag.sweep = sweep;
       drag.moved = true;
     }
     const unit = Math.max(52, stage.clientWidth * .15);
     drag.speed = (drag.last - e.clientX) / unit / Math.max(8, e.timeStamp - drag.time);
     drag.last = e.clientX;
     drag.time = e.timeStamp;
-    paint(drag.start + (drag.x - e.clientX) / unit);
+    const delta = (drag.x - e.clientX) / unit;
+    const blend = Math.max(0, 1 - Math.abs(delta) * 2);
+    paint(drag.start + delta, drag.bank * blend, drag.lift * blend, drag.sweep);
   });
   async function release(e) {
     if (drag?.id !== e.pointerId) return;
@@ -131,6 +186,9 @@ window.createPhotoOrbit = ({ photos, variant, schedule, openLightbox, showPhoto,
   stage.addEventListener("pointerleave", e => {
     if (drag && !drag.moved) void release(e);
   });
-  motion.addEventListener("change", () => select(current(), true));
+  motion.addEventListener("change", () => {
+    stage.getAnimations().forEach(animation => animation.cancel());
+    select(current(), true);
+  });
   return { select, get enabled() { return !stage.hidden; }, get dragging() { return !!drag; } };
 };

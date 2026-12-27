@@ -1,6 +1,14 @@
 (() => {
   const get = id => document.getElementById(id);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const image of document.querySelectorAll(".project-cover img[data-fallback]")) {
+    function useFallback() {
+      image.src = image.dataset.fallback;
+      image.alt = image.closest("a").getAttribute("aria-label");
+    }
+    if (image.complete && !image.naturalWidth) useFallback();
+    else image.addEventListener("error", useFallback, { once: true });
+  }
   const line = get("line");
   const phrases = [line.textContent, "编程 / Development", "光学 / Optics"];
   let current = 0;

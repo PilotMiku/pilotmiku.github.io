@@ -54,8 +54,12 @@
 
   function fly(launch) {
     if (ship.classList.contains("flying")) return;
-    const { left, width } = ship.getBoundingClientRect();
+    const { left, top, width } = ship.getBoundingClientRect();
+    const bounds = hero.getBoundingClientRect();
     const x = left + width / 2;
+    const y = top + width / 2;
+    const nozzle = ship.offsetWidth * .48;
+    const pitch = Math.tan(22 * Math.PI / 180);
     const distance = x + 2 * width;
     const exit = innerWidth - x + 2 * width;
     const arc = Math.min(145, distance * .23);
@@ -76,19 +80,19 @@
         const u = t ** 3;
         warp = Math.min(1, 4 * t * t);
         dx = exit * u;
-        dy = -exit * (.625 * u + .32 * u * u);
-        angle = Math.atan(-.625 - .64 * u);
+        dy = -exit * (pitch * u + .32 * u * u);
+        angle = Math.atan(-pitch - .64 * u);
         scale = 1 - .68 * u;
         thrust = initialThrust + (1.55 - initialThrust) * Math.sin(Math.min(1, t * 2) * Math.PI / 2);
       } else {
         const t = Math.max(0, (elapsed - arrival) / 2150);
         if (t >= 1) return dock();
-        // A cubic approach with a level sweep below the rings. The tangent
+        // A cubic approach with a level sweep below the Moon. The tangent
         // at the dock matches the resting pitch, even on narrow screens.
         const u = 1 - (1 - t) ** 2;
         const v = 1 - u;
         warp = Math.min(1, 1.55 * v);
-        const brake = arc * .625;
+        const brake = arc * pitch;
         dx = -distance * v ** 3 - 1.35 * distance * v ** 2 * u - 3 * arc * v * u ** 2;
         dy = arc * (-.85 * v ** 3 + 1.2 * v ** 2 * u) + 3 * brake * v * u ** 2;
         angle = Math.atan2(
@@ -96,8 +100,13 @@
           .55 * distance * v * v + 2 * (.45 * distance - arc) * v * u + arc * u * u
         );
         scale = .32 + .68 * u + .25 * Math.sin(Math.PI * u);
-        thrust = .48 + v;
+        thrust = .23 + 1.25 * v;
       }
+      hero.dispatchEvent(new CustomEvent("flightpath", { detail: {
+        x: x - bounds.left + dx - Math.cos(angle) * scale * nozzle,
+        y: y - bounds.top + dy - Math.sin(angle) * scale * nozzle,
+        time: now, outbound: elapsed < outbound
+      } }));
       ship.style.transform = `translate(${dx}px,${dy}px) rotate(${angle}rad) scale(${scale})`;
       ship.style.setProperty("--thrust", thrust);
       ship.style.setProperty("--warp", warp);

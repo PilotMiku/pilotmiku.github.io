@@ -25,17 +25,19 @@
   <link rel="icon" href="./favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
   <link rel="icon" href="./images/mark.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="./images/touch-icon.png?v=3" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=35">
+  <link rel="stylesheet" href="./styles.css?v=42">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
-  <script src="./photo-orbit.js" defer></script>
-  <script src="./script.js?v=8" defer></script>
-  <script src="./appearance.js?v=2"></script>
-  <script src="./home.js?v=7" defer></script>
-  <script src="./motion.js?v=9" defer></script>
-  <script src="./orbit.js?v=3" defer></script>
-  <script src="./flight.js?v=6" defer></script>
+  <script src="./photo-orbit.js?v=3" defer></script>
+  <script src="./script.js?v=10" defer></script>
+  <script src="./appearance.js?v=3"></script>
+  <script src="./home.js?v=8" defer></script>
+  <script src="./motion.js?v=14" defer></script>
+  <script src="./orbit.js?v=4" defer></script>
+  <script src="./flight.js?v=8" defer></script>
+  <script src="./clouds.js?v=1" defer></script>
+  <script src="./cosmos.js?v=1" defer></script>
 </head>
 <body>
   <svg class="nav-glass-definitions" width="0" height="0" aria-hidden="true" focusable="false">
@@ -78,14 +80,16 @@
   </div>
 
   <main id="main" tabindex="-1">
+    <canvas id="starlight" aria-hidden="true"></canvas>
     <section class="hero wrap" aria-labelledby="hero-title">
+      <div class="horizon" aria-hidden="true"><canvas id="clouds"></canvas></div>
       <div class="sky" aria-hidden="true"><canvas id="ribbons"></canvas></div>
       <div class="voyage">
-        <img class="saturn" src="./images/saturn.webp?v=2" alt="" width="960" height="600">
-        <button class="shuttle" type="button" aria-label="让飞船飞出并返航" title="点击飞行" disabled>
+        <img class="moon" src="./images/moon.webp" alt="" width="360" height="360">
+        <button class="shuttle" type="button" aria-label="让星际飞船飞出并返航" title="点击飞行" disabled>
           <span class="shuttle-body">
             <canvas class="exhaust" width="384" height="120" aria-hidden="true"></canvas>
-            <img src="./images/courier.webp" width="576" height="251" alt="">
+            <img src="./images/starship.webp" width="512" height="256" alt="">
           </span>
         </button>
       </div>
@@ -94,13 +98,21 @@
         <p class="eyebrow">重庆人　/　东北大学在读</p>
         <h1 id="hero-title"><small>Hi, I’m</small><br><span data-name>CanoeChen</span></h1>
         <p class="hero-description"><span id="line">摄影 / Photography</span><br>我拍照片，也用代码研究相机里的光学。</p>
-        <div class="hero-actions"><a class="button button-dark" href="#interests">摄影作品</a><a class="text-link" href="#projects">开源项目</a><a class="github" href="https://github.com/PilotMiku">GitHub ↗</a></div>
+        <div class="hero-actions">
+          <a class="button button-dark" href="#interests">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="3.5"/></svg>摄影作品
+          </a>
+          <a class="text-link" href="#projects">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></svg>开源项目
+          </a>
+          <a class="github" href="https://github.com/PilotMiku">GitHub ↗</a>
+        </div>
       </div>
 
       <figure class="field-note">
         <div class="dial" aria-hidden="true"></div>
         <img class="profile-photo" src="./images/profile-960.webp" srcset="./images/profile-480.webp 480w, ./images/profile-960.webp 960w" sizes="(max-width: 700px) min(420px, calc(100vw - 2 * max(16px, 4vw))), min(42vw, 454px)" alt="花树下戴着眼镜的人像" width="960" height="960" fetchpriority="high">
-        <div class="orbit" aria-hidden="true"><i></i></div>
+        <canvas class="orbit" aria-hidden="true"></canvas>
         <button class="ignite" aria-label="触发星轨动画" title="触发星轨动画" hidden>
           <svg aria-hidden="true" width="26" height="26" viewBox="0 0 32 32"><path fill="currentColor" d="M17 0Q18 14 32 16Q18 18 15 32Q14 18 0 16Q14 14 17 0"/></svg>
         </button>
@@ -134,7 +146,9 @@
             <img class="gallery-image" src="./images/responsive/images12-800.webp" srcset="./images/responsive/images12-800.webp 800w, ./images/responsive/images12-1280.webp 1280w, ./images/web/images12.webp 1920w" sizes="(max-width: 760px) 60vw, 660px" alt="几根草穗映着夕阳，背景是一片树荫" width="1920" height="1277" loading="lazy" decoding="async">
           </button>
         </div>
-        <div id="photo-orbit" hidden role="group" aria-label="星轨画廊" aria-describedby="gallery-help"></div>
+        <div id="photo-orbit" hidden role="group" aria-label="星轨画廊" aria-describedby="gallery-help">
+          <i class="orbit-flare" aria-hidden="true"></i><i class="orbit-flare" aria-hidden="true"></i>
+        </div>
         <figcaption class="gallery-bottom">
           <div class="gallery-caption"><h3 id="photo-title">三花凝眸</h3></div>
           <div class="gallery-controls surface-glass glass-clear" hidden>
@@ -170,14 +184,14 @@
           <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim">启动模拟器 ↗</a><a href="https://github.com/PilotMiku/CamLensSim" target="_blank" rel="noopener noreferrer" aria-label="查看 CamLensSim 的 GitHub 仓库">GitHub ↗</a></div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas"><img src="./images/projects/cs-atlas-home.jpg?v=2" alt="CS Atlas 网站首页：计算机学习概览与分阶段学习地图" width="1280" height="720" loading="lazy" decoding="async"></a>
-          <span class="project-label">计算机学习地图 · 路线 / 自测</span>
-          <h3>CS_Atlas</h3>
-          <p>这张地图串起了计算机课程的先后关系。每个阶段都有参考资料、练习和自测，也能记录学习进度。</p>
+          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas"><img src="./images/projects/cs-atlas-home.jpg?v=3" data-fallback="./images/projects/cs-atlas.svg?v=2" alt="CS Atlas 首页，环形行星下的宇航员、计算机学习地图和六个编程语言与平台入口" width="1280" height="720" loading="lazy" decoding="async"></a>
+          <span class="project-label">计算机学习地图 · 路线 / 实践</span>
+          <h3>CS Atlas</h3>
+          <p>我把计算机课程串成了六个学习阶段。从写第一行代码，到尝试模型训练和 Agent 开发，都能找到练习和参考资料。</p>
           <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas">打开地图 ↗</a><a href="https://github.com/PilotMiku/CS_Atlas" target="_blank" rel="noopener noreferrer" aria-label="查看 CS_Atlas 的 GitHub 仓库">GitHub ↗</a></div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习"><img src="./images/projects/knowact.webp?v=2" alt="知行学习首页，星空背景上的陶行知名言和学习入口" width="1280" height="720" loading="lazy" decoding="async"></a>
+          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习"><img src="./images/projects/knowact.webp?v=3" data-dark-src="./images/projects/knowact-dark.webp?v=3" alt="知行学习的学习概览，包含章节练习、薄弱点测评、学习资料和今日目标" width="1280" height="720" loading="lazy" decoding="async"></a>
           <span class="project-label">课程复习工具 · 练习 / 错题</span>
           <h3>知行学习</h3>
           <p>我想知道一道错题隔几天还能不能独立做出来。知行把章节练习、错题和复习安排放在了一起。</p>
@@ -200,22 +214,22 @@
         <div class="quotes" aria-live="polite" aria-atomic="true">
           <a href="https://news.stanford.edu/stories/2005/06/youve-got-find-love-jobs-says">
             <small>2005　/　斯坦福毕业演讲</small>
-            <strong lang="en">Stay Hungry.<br>Stay Foolish.</strong>
+            <strong lang="en">Stay <em class="hungry">Hungry.</em><br>Stay <em class="foolish">Foolish.<svg aria-hidden="true" viewBox="0 0 240 22" preserveAspectRatio="none"><path pathLength="1" d="M2 16Q80 -3 231 6Q248 7 218 10L138 17"/></svg></em></strong>
             <span>Steve Jobs 引自《全球概览》 ↗</span>
           </a>
           <a href="https://arxiv.org/abs/1706.03762">
             <small>2017　/　Transformer 论文标题</small>
-            <strong lang="en">Attention Is<br>All You Need</strong>
+            <strong lang="en"><em class="attention">Attention<svg aria-hidden="true" viewBox="0 0 320 80" preserveAspectRatio="none"><path d="M2 18V2H18M302 2H318V18M318 62V78H302M18 78H2V62"/></svg></em> Is<br>All You Need</strong>
             <span>Ashish Vaswani 等 ↗</span>
           </a>
           <a href="https://courses.cs.umbc.edu/471/papers/turing.html">
             <small>1950　/　《计算机器与智能》</small>
-            <strong lang="en">Can machines<br>think?</strong>
+            <strong lang="en">Can machines<br><em class="think">think?<svg aria-hidden="true" viewBox="0 0 56 56"><path d="M20 12Q22 30 40 32Q22 34 20 52Q18 34 0 32Q18 30 20 12M43 0Q44 10 54 11Q44 12 43 22Q42 12 32 11Q42 10 43 0"/></svg></em></strong>
             <span>Alan Turing ↗</span>
           </a>
           <a href="https://www.w3.org/news/2012/this-is-for-everyone-the-tweet-heard-around-the-world/">
             <small>2012　/　伦敦奥运会开幕式</small>
-            <strong lang="en">This is for<br>everyone.</strong>
+            <strong lang="en">This is for<br><em class="everyone">everyone.<svg aria-hidden="true" viewBox="0 0 360 112" preserveAspectRatio="none"><path pathLength="1" d="M332 29C443 110 15 134 6 62C-1 -3 321 -12 355 46"/></svg></em></strong>
             <span>Tim Berners-Lee ↗</span>
           </a>
         </div>
@@ -225,7 +239,33 @@
       </div>
     </section>
     <section id="about" tabindex="-1" class="section wrap about-section" aria-labelledby="about-title">
-      <div class="section-heading"><h2 id="about-title">关于我</h2></div>
+      <div class="section-heading">
+        <h2 id="about-title">关于我</h2>
+        <svg class="starbird" viewBox="0 0 360 132" aria-hidden="true">
+          <defs>
+            <linearGradient id="plumage" x1="0" y1="1" x2="1" y2="0">
+              <stop stop-color="#8959ff"/><stop offset=".46" stop-color="#5288ff"/>
+              <stop offset=".78" stop-color="#0acbfc"/><stop offset="1" stop-color="#ffe6bc"/>
+            </linearGradient>
+          </defs>
+          <g fill="none" stroke="url(#plumage)" stroke-linejoin="round">
+            <path class="streamers" d="M2 80Q96 132 202 87 M40 59Q90 104 185 87 M69 123Q131 125 186 99"/>
+            <path class="bird-wings" fill="url(#plumage)" fill-opacity=".14" d="M240 68 271 30 311 12 278 56 251 79 197 68 148 26 133 8 204 28Z"/>
+            <path fill="url(#plumage)" fill-opacity=".2" d="M133 8 211 53 240 68 266 61 282 65 262 70 246 88 213 93 159 115 175 99 146 102 197 68 167 52 136 23 176 48Z"/>
+            <path d="M204 28 197 68 240 68 213 93 197 68 175 99 213 93M146 102 213 93 262 70 240 68 246 88M251 64 271 30 278 56M176 48 197 68 211 53 204 28"/>
+          </g>
+          <g class="bird-stars">
+            <circle cx="133" cy="8" r="2"/><circle cx="204" cy="28" r="3"/>
+            <circle cx="211" cy="53" r="1.8"/><circle cx="197" cy="68" r="2.5"/>
+            <circle cx="213" cy="93" r="2"/><circle cx="146" cy="102" r="1.7"/>
+            <circle cx="159" cy="115" r="2.5"/><circle cx="240" cy="68" r="3"/>
+            <circle cx="266" cy="61" r="2"/><circle cx="271" cy="30" r="2.5"/>
+            <circle cx="311" cy="12" r="2"/><circle cx="278" cy="56" r="1.7"/>
+            <circle cx="61" cy="90" r="2"/><circle cx="94" cy="60" r="1.8"/>
+            <circle cx="121" cy="109" r="2"/><circle cx="324" cy="49" r="1.7"/>
+          </g>
+        </svg>
+      </div>
       <div class="about-content">
         <p class="lead">重庆人，在东北大学读书。</p>
         <p>我喜欢拍鸟。尤其是它刚离开树枝、翅膀还没完全展开的那一瞬间。</p>
@@ -234,7 +274,12 @@
     </section>
 
     <section id="journey" tabindex="-1" class="section wrap journey-section" aria-labelledby="journey-title">
-      <div class="section-heading"><h2 id="journey-title">编程经历</h2></div>
+      <div class="section-heading">
+        <h2 id="journey-title">编程经历</h2>
+        <button class="black-hole" type="button" aria-label="触发黑洞引力波" title="点击触发引力波" hidden>
+          <canvas aria-hidden="true"></canvas>
+        </button>
+      </div>
       <ol class="timeline">
         <li><span class="timeline-period">小学</span><h3>第一次用 Scratch</h3><p>小学的信息技术课上，老师带着我们用 Scratch 写程序。那是我第一次接触编程。</p><span class="award"><span aria-hidden="true">✧</span> 重庆市青少年创意编程决赛一等奖</span></li>
         <li><span class="timeline-period">初中</span><h3>接触信息学竞赛</h3><p>初中时做过一阵信息学竞赛题，后来因为学业紧张，暂时放下了。</p></li>

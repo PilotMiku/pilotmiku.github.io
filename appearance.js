@@ -1,6 +1,7 @@
 (() => {
   const root = document.documentElement;
   const system = matchMedia("(prefers-color-scheme: dark)");
+  const covers = new Map();
   let mode = "auto", tint = 45;
   try {
     mode = localStorage.getItem("mode") || mode;
@@ -9,12 +10,20 @@
   function apply() {
     const dark = mode === "auto" ? system.matches : mode === "dark";
     root.dataset.theme = dark ? "dark" : "light";
+    for (const [image, light] of covers) {
+      const src = dark ? image.dataset.darkSrc : light;
+      if (image.getAttribute("src") !== src) image.src = src;
+    }
     root.style.setProperty("--density", tint / 100);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1422" : "#f4f7fb");
   }
   apply();
   system.addEventListener("change", apply);
   document.addEventListener("DOMContentLoaded", () => {
+    for (const image of document.querySelectorAll("img[data-dark-src]")) {
+      covers.set(image, image.getAttribute("src"));
+    }
+    apply();
     const select = document.querySelector("#mode");
     if (!select) return;
     const slider = document.querySelector("#tint");
