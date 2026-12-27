@@ -874,15 +874,24 @@ main:focus, .section:focus { outline: none; }
   color: #f7faff;
   background: radial-gradient(circle at 78% 50%,#112d60,transparent 42%),linear-gradient(120deg,#050914,#080f26);
 }
-#particles {
+#particles, .globe-pulse {
   position: absolute;
   width: 48%;
   aspect-ratio: 1;
   top: 50%;
   right: -1%;
-  transform: translateY(-50%);
-  z-index: -1;
-  pointer-events: none;
+  translate: 0 -50%;
+}
+#particles { z-index: -1; pointer-events: none; }
+.globe-pulse {
+  /* Match the diameter of the globe in the 500-unit canvas. */
+  scale: .576;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 .quotes { position: relative; }
 .quotes > :not([hidden]) { display: grid; gap: 24px; width: fit-content; }
@@ -1102,7 +1111,7 @@ main:focus, .section:focus { outline: none; }
 }
 @media (max-width: 700px) {
   .quote-stage { --control-gap: clamp(92px,15vw,105px); padding-bottom: 28px; background: radial-gradient(circle at 74% 76%,#112d60,transparent 44%),#060e22; }
-  #particles { width: min(57%,250px); right: max(-1.5%,26% - 125px); top: auto; bottom: 0; transform: none; }
+  #particles, .globe-pulse { width: min(57%,250px); right: max(-1.5%,26% - 125px); top: auto; bottom: 0; translate: none; }
   .quotes strong { font-size: clamp(34px,10.4vw,58px); }
   .quotes > :not([hidden]) { gap: 17px; }
   .quotes span,.quotes small { font-size: 12px; }

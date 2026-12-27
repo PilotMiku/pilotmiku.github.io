@@ -6,4 +6,6 @@
 
 科技摘录的第二则演示多头自注意力。点选标题里的单词，曲面会高亮它在注意力矩阵中的一行。下方三个热力图可以切换注意力头。作者名链接到论文。`attention.js` 用固定的未训练参数、正弦位置编码和缩放点积计算示例权重。曲面在 5×5 个采样点之间插值，公式旁的四根短线表示当前词在该头的四维输出。
 
-运行 `node --test tests/*.test.cjs` 检查相册交互和注意力计算。运行 `python3 scripts/optimize-images.py` 生成图片尺寸变体，需要 macOS 的 `sips` 和 `cwebp`。原图保留在 `images/` 与 `images/web/`。
+科技摘录第四则的地球会缓慢自转。点击或轻触球面，光波会从落点向外扩散，沿途的城市依次亮起。开启「减少动态效果」后显示静态地球。海陆轮廓、湖泊和城市位置来自 [Natural Earth](https://www.naturalearthdata.com/)，灯光与连线是艺术化演示。地理数据随网站加载，无需在线地图服务。如需重新生成 `globe-data.js`，将 `scripts/prepare-globe.cjs` 开头列出的三个压缩包放在同一目录中，在该目录中用 Node 运行此脚本，需要 `unzip`。
+
+运行 `node --test tests/*.test.cjs` 检查相册交互、注意力计算、地理数据和球面投影。运行 `python3 scripts/optimize-images.py` 生成图片尺寸变体，需要 macOS 的 `sips` 和 `cwebp`。原图保留在 `images/` 与 `images/web/`。

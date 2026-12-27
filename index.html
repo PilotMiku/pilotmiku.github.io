@@ -25,7 +25,7 @@
   <link rel="icon" href="./favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
   <link rel="icon" href="./images/mark.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="./images/touch-icon.png?v=3" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=43">
+  <link rel="stylesheet" href="./styles.css?v=44">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
@@ -34,7 +34,9 @@
   <script src="./appearance.js?v=3"></script>
   <script src="./home.js?v=8" defer></script>
   <script src="./attention.js?v=1" defer></script>
-  <script src="./motion.js?v=15" defer></script>
+  <script src="./globe-data.js?v=1" defer></script>
+  <script src="./globe.js?v=1" defer></script>
+  <script src="./motion.js?v=16" defer></script>
   <script src="./orbit.js?v=4" defer></script>
   <script src="./flight.js?v=8" defer></script>
   <script src="./clouds.js?v=1" defer></script>
@@ -237,6 +239,7 @@
         <div class="quote-controls" hidden>
           <button aria-label="上一则">←</button><output>01 / 04</output><button aria-label="下一则">→</button>
         </div>
+        <button class="globe-pulse" type="button" aria-label="在地球上发出光波，点亮沿途的城市" hidden></button>
         <div class="attention-tools" hidden inert>
           <div class="attention-formula" lang="en" aria-label="Scaled dot-product attention">
             <span>softmax<span class="bracket">(</span><i>Q</i><i>K</i><sup>T</sup> / √<i>d</i><sub>k</sub><span class="bracket">)</span> <i>V</i></span>

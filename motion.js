@@ -459,42 +459,26 @@
     dot(0, y, pink, 16, 1, 17 + 8 * spark);
   }
 
+  const globe = createGlobeScene({ ctx, light, data: globeData, mobile });
+  const globeButton = stage.querySelector(".globe-pulse");
+  globeButton.addEventListener("click", event => {
+    const rect = globeButton.getBoundingClientRect();
+    const x = event.detail ? (event.clientX - rect.left) * 2 / rect.width - 1 : 0;
+    const y = event.detail ? (event.clientY - rect.top) * 2 / rect.height - 1 : 0;
+    globe.emit(x, y);
+  });
+  // Build the atlas over several frames as the quotes approach the viewport.
+  new IntersectionObserver(async ([entry], observer) => {
+    if (!entry.isIntersecting || !ctx) return;
+    observer.disconnect();
+    await globe.prepare();
+    if (selected === 3) refresh();
+  }, { rootMargin: "600px 0px" }).observe(stage);
+
   function drawGlobe() {
-    const yaw = clock * .35 + pointerX * .68;
-    const tilt = .36 + .08 * sin(clock * .72) + pointerY * .25;
-    const c = cos(tilt), s = sin(tilt);
-    const r = 136;
-    light(0, 0, 209, blue, .55);
-    disc(0, 0, r, [[0, "#0a244a"], [.7, "#09316b"], [.92, "#145f9e"],
-      [.984, "#298dd5"], [1, "#9befff"]]);
-    function meridian(a, latitude) {
-      const radius = r * cos(latitude);
-      const x = radius * cos(a), y = r * sin(latitude), z = radius * sin(a);
-      const depth = (y * s + z * c) / r;
-      const glow = .5 + .5 * cos(4 * a + latitude * 3);
-      return dot(x, y * c - z * s, depth < 0 ? blue : glow > .65 ? aqua : ice,
-        3.15 + 1.35 * depth, .16 + smooth((depth + .12) * 2) * (.42 + .35 * glow));
-    }
-    for (let i = 0; i < 24; i++) {
-      const a = i * tau / 24 + yaw;
-      strand(56, "#60b3ff30", .68, t => meridian(a, PI * (t - .5)));
-    }
-    for (let i = 1; i < 12; i++) {
-      const latitude = PI * (i / 12 - .5);
-      strand(Math.round(146 * cos(latitude)), "#62deff33", .7, t => meridian(t * tau + yaw, latitude));
-    }
-    for (const side of [-1, 1]) {
-      const angle = side * .49 - .18 + pointerX * .12;
-      const color = side < 0 ? ice : aqua;
-      strand(240, color + "55", .85, (t, i) => {
-        const a = t * tau + clock * (side < 0 ? .83 : 1.07) + side * 1.7;
-        const x = 193 * cos(a), y = 63 * sin(a);
-        const front = smooth(2.5 * sin(a) + .5);
-        const visibility = y < 0 ? smooth((Math.hypot(x, y) - r + 8) / 16) : 1;
-        const trail = t ** 10;
-        return dot(x * cos(angle) - y * sin(angle), y * cos(angle) + x * sin(angle),
-          color, 3 + 4 * trail, visibility * (.2 + .42 * front + trail * .62), i === 240 ? 15 + 6 * front : 0);
-      });
+    globe.draw(clock, pointerX, pointerY);
+    if (globeButton.hidden && selected === 3 && elapsed >= duration && !motion.matches) {
+      globeButton.hidden = false;
     }
   }
 
@@ -524,6 +508,8 @@
       quotes[selected].getAnimations().forEach(animation => animation.cancel());
     }
     attention.reset();
+    globeButton.hidden = true;
+    globe.reset(clock);
     aimX = aimY = 0;
     refresh();
   });
@@ -561,6 +547,8 @@
     }
     selected = (selected + direction + quotes.length) % quotes.length;
     attention.show(selected === 1);
+    globeButton.hidden = true;
+    if (selected === 3) globe.reset(clock);
     quotes.forEach((quote, i) => { quote.hidden = i !== selected; });
     controls.querySelector("output").textContent = [selected + 1, quotes.length].map(n => String(n).padStart(2,"0")).join(" / ");
     if (animate) {
