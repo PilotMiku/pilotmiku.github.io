@@ -885,11 +885,10 @@ main:focus, .section:focus { outline: none; }
   pointer-events: none;
 }
 .quotes { position: relative; }
-.quotes :is(a:not([hidden]), .quote-leave) { display: grid; gap: 24px; width: fit-content; }
+.quotes > :not([hidden]) { display: grid; gap: 24px; width: fit-content; }
 .quote-leave { position: absolute; top: 0; left: 0; pointer-events: none; }
 .quote-stage .quote-leave * { animation: none !important; }
-.quotes a + a:not([hidden]) { margin-top: 24px; }
-.quotes a[hidden] ~ a:not([hidden]) { margin-top: 0; }
+.quotes > :not([hidden]) + :not([hidden],.quote-leave) { margin-top: 24px; }
 .quotes small, .quote-controls output { font: 14px ui-monospace, monospace; color: #93ceff; }
 .quotes strong { font-size: clamp(42px,6.3vw,82px); letter-spacing: -.055em; line-height: 1.13; }
 .quotes em {
@@ -931,14 +930,115 @@ main:focus, .section:focus { outline: none; }
 .hungry { --start: #fff0bb; --end: #ffa75e; --glow: #ff975733; }
 .foolish { --start: #a4ecff; --end: #bb9aff; --glow: #8195ff55; }
 .foolish svg { width: 105%; height: .23em; left: -2%; bottom: -.05em; }
-.attention { --start: #57e4ff; --end: #9cffdf; --glow: #31cdff50; margin-right: .17em; }
-.attention svg {
-  width: calc(100% + .34em);
-  left: -.16em;
-  top: .07em;
-  height: .98em;
-  stroke-width: 2;
+.attention { --start: #57e4ff; --end: #9cffdf; --glow: #31cdff50; }
+.attention-quote a { display: grid; width: fit-content; }
+.attention-quote strong { word-spacing: .05em; }
+.attention-quote button {
+  position: relative;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+  vertical-align: top;
+  -webkit-tap-highlight-color: transparent;
 }
+.attention-quote button::after {
+  content: "";
+  position: absolute;
+  inset: .075em -.09em;
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(currentColor 0 0) top left, linear-gradient(currentColor 0 0) top right,
+    linear-gradient(currentColor 0 0) bottom left, linear-gradient(currentColor 0 0) bottom right,
+    linear-gradient(currentColor 0 0) top left, linear-gradient(currentColor 0 0) top right,
+    linear-gradient(currentColor 0 0) bottom left, linear-gradient(currentColor 0 0) bottom right;
+  background-size: .15em .026em, .15em .026em, .15em .026em, .15em .026em,
+    .026em .15em, .026em .15em, .026em .15em, .026em .15em;
+  background-repeat: no-repeat;
+  scale: 1.08 1.25;
+  transition: opacity .38s, scale .5s var(--ease-out);
+  color: var(--attention-color);
+}
+.attention-quote button[aria-pressed=true]::after { opacity: 1; scale: 1; }
+@media (hover:hover) {
+  .attention-quote button:hover { color: #a1faff; }
+}
+.attention-tools {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .48s;
+}
+.attention-tools:not([inert]) { opacity: 1; transition: opacity 1s .89s; }
+.attention-formula, .attention-heads {
+  position: absolute;
+  left: 77%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.attention-formula {
+  top: 9%;
+  gap: .8em;
+  line-height: 1;
+  font: clamp(16px, 1.65vw, 22px)/1.2 Georgia, serif;
+  color: #cddfff;
+  text-shadow: 0 0 16px #62bbff80;
+}
+.attention-formula .bracket { margin: 0 .16em; color: #acbced; }
+.attention-formula :is(sup,sub) { font-size: .6em; }
+.attention-formula i:first-of-type { color: #65ffe1; }
+.attention-formula i:nth-of-type(2) { color: #cea0ff; }
+.attention-formula i:last-of-type { color: #ffce85; }
+.attention-output { display: flex; gap: .11em; height: 1.3em; }
+.attention-output i {
+  width: .135em;
+  background: #ffcb86;
+  box-shadow: 0 0 9px #ff932f99;
+  border-radius: 2px;
+  transform-origin: center;
+  transition: transform .78s var(--ease-out);
+}
+.attention-heads { bottom: 8.4%; gap: clamp(5px,1vw,14px); }
+.attention-heads button {
+  color: #bad0ed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px clamp(8px,1.2vw,16px);
+  border: 1px solid #95baff47;
+  border-radius: 13px;
+  background: #0918318c;
+  font: 14px ui-monospace, monospace;
+  cursor: pointer;
+  transition: background .34s, box-shadow .5s, border-color .5s;
+}
+.attention-tools:not([inert]) button { pointer-events: auto; }
+.attention-heads button:is(:hover,[aria-pressed=true]) {
+  color: #fff;
+  background: color-mix(in srgb, var(--head-color) 14%, #071127);
+  border-color: var(--head-color);
+  box-shadow: 0 0 24px -7px color-mix(in srgb, var(--head-color) 58%, transparent);
+}
+.attention-heads canvas { width: 26px; height: 26px; }
+.attention-detail {
+  position: absolute;
+  left: calc(clamp(22px,5vw,68px) + 221px);
+  bottom: calc(clamp(22px,5vw,68px) + 3px);
+  line-height: 1.6;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.attention-detail span { color: #a7bfdf; font-size: 12px; }
+.attention-detail b { color: var(--attention-color); }
 .think { --start: #c7a1ff; --end: #ffbde8; --glow: #b669ff66; }
 .quotes .think svg {
   left: 105%;
@@ -964,10 +1064,6 @@ main:focus, .section:focus { outline: none; }
     to { background-position: 0 0, 0 0; }
   }
   @keyframes ink-stroke { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  @keyframes focus-word {
-    from { opacity: 0; scale: 1.16 1.48; }
-    65% { scale: .98 .96; }
-  }
   @keyframes idea-spark {
     from { scale: 0; transform: rotate(-60deg); }
     65% { scale: 1.24; }
@@ -978,7 +1074,6 @@ main:focus, .section:focus { outline: none; }
     stroke-dasharray: 1;
     animation: ink-stroke 1.35s .98s var(--ease-out) backwards;
   }
-  .quote-stage[data-visible] .attention svg { animation: focus-word 1.25s .78s backwards; }
   .quote-stage[data-visible] .think svg { animation: idea-spark 1.15s .94s backwards; }
 }
 @media (forced-colors: active) {
@@ -987,7 +1082,7 @@ main:focus, .section:focus { outline: none; }
 }
 .quotes span { color: #bfd3f7; font-size: 15px; }
 .quotes a:hover span { text-decoration: underline; text-underline-offset: 5px; }
-.quote-controls:not([hidden]) { display: flex; gap: 20px; align-items: center; margin-top: 42px; }
+.quote-controls:not([hidden]) { display: flex; width: fit-content; gap: 20px; align-items: center; margin-top: 42px; }
 .quote-controls button {
   background: #ffffff12;
   border: 1px solid #ffffff4d;
@@ -1000,14 +1095,36 @@ main:focus, .section:focus { outline: none; }
 }
 .quote-controls button:hover { background: #215be2; }
 .quote-stage :focus-visible { outline-color: #8ceaff; }
+@media (min-width:701px) and (max-width:910px) {
+  .attention-detail { left: calc(5vw + 213px); font-size: 12px; }
+  .attention-heads button { gap: 5px; font-size: 12px; }
+  .attention-heads canvas { width: 22px; height: 22px; }
+}
 @media (max-width: 700px) {
-  .quote-stage { padding-bottom: 28px; background: radial-gradient(circle at 74% 76%,#112d60,transparent 44%),#060e22; }
-  #particles { width: min(57%,250px); right: max(-1.5%,26% - 125px); top: auto; bottom: -5%; transform: none; }
+  .quote-stage { --control-gap: clamp(92px,15vw,105px); padding-bottom: 28px; background: radial-gradient(circle at 74% 76%,#112d60,transparent 44%),#060e22; }
+  #particles { width: min(57%,250px); right: max(-1.5%,26% - 125px); top: auto; bottom: 0; transform: none; }
   .quotes strong { font-size: clamp(34px,10.4vw,58px); }
-  .quotes :is(a:not([hidden]), .quote-leave) { gap: 17px; }
+  .quotes > :not([hidden]) { gap: 17px; }
   .quotes span,.quotes small { font-size: 12px; }
-  .quote-controls:not([hidden]) { width: 106px; gap: 7px; flex-wrap: wrap; margin-top: clamp(55px,15vw,100px); }
+  .quote-controls:not([hidden]) { width: 106px; gap: 7px; flex-wrap: wrap; margin-top: var(--control-gap); }
   .quote-controls output { order: -1; width: 100%; text-align: center; }
+  .attention-formula, .attention-heads { left: 74%; }
+  .attention-formula { top: auto; bottom: calc(102px + var(--control-gap)); font-size: clamp(13px,3.4vw,17px); }
+  .attention-heads { bottom: 12px; gap: 6px; }
+  .attention-heads button { min-width: 44px; min-height: 42px; padding: 6px; border-radius: 10px; font-size: 11px; gap: 5px; }
+  .attention-heads canvas { width: 22px; height: 22px; }
+  .attention-detail { left: clamp(22px,5vw,68px); bottom: 117px; font-size: 12px; }
+  .attention-detail span { font-size: 11px; }
+}
+@media (max-width: 415px) {
+  .attention-heads button { font-size: 0; gap: 0; }
+  .attention-heads canvas { width: 24px; height: 24px; }
+  .attention-detail { max-width: 105px; }
+  .attention-detail b { display: block; }
+}
+@media (max-width: 360px) {
+  .attention-output { display: none; }
+  .attention-heads { gap: 3px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes spectrum { to { background-position: 100% 0; } }

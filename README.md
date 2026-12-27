@@ -4,4 +4,6 @@
 
 直接打开 `index.html` 即可查看。`config.js` 配置联系方式和轮播间隔（最低 3000 毫秒），`photos.js` 保存摄影作品清单，分类由 category 字段生成。分享链接使用图片文件名（例如 `?photo=images15#interests`），避免重命名已分享的照片。科技摘录在首页 #notes 中维护，每条链接指向原文。修改配置后，同步更新 HTML 中的静态内容和分享信息。
 
-交互逻辑检查：`node --test tests/gallery.test.cjs`。生成图片尺寸变体：`python3 scripts/optimize-images.py`，需要 macOS 的 `sips` 和 `cwebp`。原图保留在 `images/` 与 `images/web/`。
+科技摘录的第二则演示多头自注意力。点选标题里的单词，曲面会高亮它在注意力矩阵中的一行。下方三个热力图可以切换注意力头。作者名链接到论文。`attention.js` 用固定的未训练参数、正弦位置编码和缩放点积计算示例权重。曲面在 5×5 个采样点之间插值，公式旁的四根短线表示当前词在该头的四维输出。
+
+运行 `node --test tests/*.test.cjs` 检查相册交互和注意力计算。运行 `python3 scripts/optimize-images.py` 生成图片尺寸变体，需要 macOS 的 `sips` 和 `cwebp`。原图保留在 `images/` 与 `images/web/`。

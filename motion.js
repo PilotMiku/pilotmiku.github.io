@@ -135,7 +135,7 @@
   }
 
   const stage = document.querySelector(".quote-stage");
-  const quotes = [...stage.querySelectorAll(".quotes a")];
+  const quotes = [...stage.querySelector(".quotes").children];
   const controls = stage.querySelector(".quote-controls");
   const canvas = document.querySelector("#particles");
   const ctx = canvas.getContext("2d");
@@ -407,99 +407,10 @@
     if (curl > .001) page(1, 0, true);
   }
 
-  // Five inputs, three attention heads, one combined output for the current
-  // query. Each row contains illustrative weights for a single query.
-  const heads = [
-    [[8,46,28,4,14], [51,6,34,3,6], [36,32,5,7,20], [4,6,10,12,68], [19,4,10,59,8]],
-    [[12,4,19,6,59], [32,9,13,8,38], [14,8,6,13,59], [38,5,18,7,32], [54,5,26,8,7]],
-    [[61,10,15,6,8], [7,52,17,8,16], [12,9,58,7,14], [9,6,16,53,16], [42,8,7,5,38]]
-  ];
-  const focus = [0, 0, 0, 0, 1];
-  let attentionPhase = 4, hoverInput = -1;
-
-  function attentionView() {
-    return {
-      bob: 5 * sin(clock * .83),
-      tilt: pointerX * 13 + 8 * sin(clock * .66),
-      height: 128 + pointerY * 12
-    };
-  }
+  const attention = createAttentionScene({ stage, ctx, light, motion, mobile, refresh });
 
   function drawAttention(dt) {
-    if (hoverInput >= 0) attentionPhase = hoverInput;
-    else if (!motion.matches && elapsed >= duration) attentionPhase = (attentionPhase + dt / 5600) % 5;
-    const ease = motion.matches ? 1 : 1 - Math.exp(-dt / (hoverInput < 0 ? 600 : 310));
-    focus.forEach((value, i) => {
-      focus[i] += (Number(i === Math.floor(attentionPhase)) - value) * ease;
-    });
-
-    const { bob, tilt, height } = attentionView();
-    const palette = [violet, ice, aqua];
-    const angle = .73 + tilt * .017;
-    const s = sin(angle), c = cos(angle);
-    function beam(x1, y1, x2, y2, color, phase, power) {
-      for (let k = -1; k <= 1; k++) {
-        strand(40, color + (k ? "44" : "88"), k ? .7 : 1.3, t => {
-          const x = x1 + (x2 - x1) * smooth(t) + k * sin(PI * t) * 6;
-          const y = y1 + (y2 - y1) * t + bob;
-          const pulse = Math.max(0, 1 - 5 * Math.abs(t - phase));
-          return dot(x, y, color, 2.6 + 3.8 * pulse, power * (.29 + .71 * pulse));
-        }, null, power);
-      }
-    }
-
-    function block(x, y, r, color) {
-      const project = (u, v, z) => [x + (c * u - s * v) * r, y + bob + ((s * u + c * v) * .45 - z) * r];
-      function face(corners, fill) {
-        ctx.globalAlpha = 1;
-        ctx.beginPath();
-        for (const p of corners) ctx.lineTo(...project(...p));
-        ctx.closePath();
-        ctx.fillStyle = fill;
-        ctx.fill();
-        ctx.lineWidth = 1.35;
-        ctx.strokeStyle = color;
-        ctx.stroke();
-      }
-      face([[1,-1,1],[1,1,1],[1,1,-1],[1,-1,-1]], "#0c2557cc");
-      face([[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]], "#21377bcc");
-      face([[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]], color + "ab");
-      for (let i = 0; i < 4; i++) {
-        for (let j = 0; j < 4; j++) {
-          const u = i * .5 - .75, v = j * .5 - .75;
-          const shine = .55 + .45 * sin(i * 1.7 + j * .84 - clock * 1.08);
-          light(...project(u, 1, v), r * .24, color, shine, "dot");
-          light(...project(1, u, v), r * .24, color, shine, "dot");
-        }
-      }
-      light(x, y + bob, 2.3 * r, color, .28);
-      light(...project(1, 1, 1), r * .4, color, .95, "star");
-    }
-
-    // All heads draw on the same inputs. A pulse takes half a cycle to
-    // reach the middle, then continues through the three output bundles.
-    const cycle = clock / 6.4;
-    heads.forEach((weights, j) => {
-      const x = (j - 1) * 135;
-      const phase = cycle + j * .14;
-      for (let i = 0; i < 5; i++) {
-        const weight = weights.reduce((sum, row, q) => sum + focus[q] * row[i], 0);
-        const t = (phase + i * .045) % 1;
-        beam((i - 2) * 81 - tilt, height - 18, x, 26, palette[j], t * 2, .32 + weight / 100);
-      }
-      for (let i = -1; i <= 1; i++) {
-        const t = (phase + .09 + i * .045) % 1;
-        beam(x + i * 17, -29, tilt + (j - 1) * 26 + i * 5, -height + 25, palette[j], t * 2 - 1, .96);
-      }
-    });
-    paintParticles();
-    palette.forEach((color, j) => block((j - 1) * 135, 0, 28, color));
-    focus.forEach((amount, i) => {
-      const x = (i - 2) * 81 - tilt;
-      light(x, height + bob, 53, ice, amount * .38);
-      block(x, height, 16 + 3 * amount, ice);
-    });
-    block(tilt, -height, 35, ice);
+    attention.draw(clock, pointerX, pointerY, dt, elapsed >= duration);
   }
 
   function drawQuestion() {
@@ -592,9 +503,11 @@
     if (visible && !document.hidden && ctx) frame = requestAnimationFrame(draw);
   }
   new ResizeObserver(() => {
-    const size = Math.round(canvas.clientWidth * Math.min(Math.max(devicePixelRatio, 1.5), 2));
+    const width = canvas.clientWidth;
+    const size = Math.round(width * Math.min(Math.max(devicePixelRatio, 1.5), 2));
     canvas.width = canvas.height = size;
     layer.width = layer.height = size;
+    attention.resize(width);
     ctx?.setTransform(size / 500, 0, 0, size / 500, size / 2, size / 2);
     refresh();
   }).observe(canvas);
@@ -610,41 +523,26 @@
       stage.querySelectorAll(".quote-leave").forEach(copy => copy.remove());
       quotes[selected].getAnimations().forEach(animation => animation.cancel());
     }
-    attentionPhase = 4;
-    hoverInput = -1;
+    attention.reset();
     aimX = aimY = 0;
     refresh();
   });
   document.addEventListener("visibilitychange", refresh);
-  function inputAt(x, y) {
-    const { bob, tilt, height } = attentionView();
-    const i = Math.round((x + tilt) / 81) + 2;
-    return i >= 0 && i < 5 && Math.abs(y - height - bob) <= 45 ? i : -1;
-  }
   stage.addEventListener("pointermove", event => {
     if (motion.matches || event.pointerType === "touch") return;
     const bounds = canvas.getBoundingClientRect();
     aimX = Math.max(-1, Math.min(1, 2 * (event.clientX - bounds.left) / bounds.width - 1));
     aimY = Math.max(-1, Math.min(1, 2 * (event.clientY - bounds.top) / bounds.height - 1));
-    hoverInput = selected === 1 ? inputAt(aimX * 250, aimY * 250) : -1;
-  });
-  stage.addEventListener("pointerup", event => {
-    if (selected !== 1 || event.pointerType !== "touch" || motion.matches) return;
-    const bounds = canvas.getBoundingClientRect();
-    const row = inputAt((event.clientX - bounds.left) * 500 / bounds.width - 250,
-      (event.clientY - bounds.top) * 500 / bounds.height - 250);
-    if (row >= 0) attentionPhase = row;
   });
   stage.addEventListener("pointerleave", () => {
     aimX = aimY = 0;
-    hoverInput = -1;
   });
   function leaveQuote(quote, direction) {
     // A visual copy lets the live region and link switch immediately.
     const style = getComputedStyle(quote);
     if (Number(style.opacity) < .05) return;
     const copy = document.createElement("div");
-    copy.className = "quote-leave";
+    copy.className = (quote.className + " quote-leave").trim();
     copy.inert = true;
     copy.setAttribute("aria-hidden", "true");
     for (const child of quote.children) copy.append(child.cloneNode(true));
@@ -662,12 +560,7 @@
       leaveQuote(quotes[selected], direction);
     }
     selected = (selected + direction + quotes.length) % quotes.length;
-    if (selected === 1) {
-      attentionPhase = 4;
-      focus.fill(0);
-      focus[attentionPhase] = 1;
-    }
-    hoverInput = -1;
+    attention.show(selected === 1);
     quotes.forEach((quote, i) => { quote.hidden = i !== selected; });
     controls.querySelector("output").textContent = [selected + 1, quotes.length].map(n => String(n).padStart(2,"0")).join(" / ");
     if (animate) {

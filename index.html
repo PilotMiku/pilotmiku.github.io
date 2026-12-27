@@ -25,7 +25,7 @@
   <link rel="icon" href="./favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
   <link rel="icon" href="./images/mark.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="./images/touch-icon.png?v=3" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=42">
+  <link rel="stylesheet" href="./styles.css?v=43">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
@@ -33,7 +33,8 @@
   <script src="./script.js?v=10" defer></script>
   <script src="./appearance.js?v=3"></script>
   <script src="./home.js?v=8" defer></script>
-  <script src="./motion.js?v=14" defer></script>
+  <script src="./attention.js?v=1" defer></script>
+  <script src="./motion.js?v=15" defer></script>
   <script src="./orbit.js?v=4" defer></script>
   <script src="./flight.js?v=8" defer></script>
   <script src="./clouds.js?v=1" defer></script>
@@ -217,11 +218,11 @@
             <strong lang="en">Stay <em class="hungry">Hungry.</em><br>Stay <em class="foolish">Foolish.<svg aria-hidden="true" viewBox="0 0 240 22" preserveAspectRatio="none"><path pathLength="1" d="M2 16Q80 -3 231 6Q248 7 218 10L138 17"/></svg></em></strong>
             <span>Steve Jobs 引自《全球概览》 ↗</span>
           </a>
-          <a href="https://arxiv.org/abs/1706.03762">
+          <div class="attention-quote">
             <small>2017　/　Transformer 论文标题</small>
-            <strong lang="en"><em class="attention">Attention<svg aria-hidden="true" viewBox="0 0 320 80" preserveAspectRatio="none"><path d="M2 18V2H18M302 2H318V18M318 62V78H302M18 78H2V62"/></svg></em> Is<br>All You Need</strong>
-            <span>Ashish Vaswani 等 ↗</span>
-          </a>
+            <strong lang="en"><em class="attention">Attention</em> Is<br>All You Need</strong>
+            <a href="https://arxiv.org/abs/1706.03762" aria-label="Ashish Vaswani 等，阅读 Attention Is All You Need 原文"><span>Ashish Vaswani 等 ↗</span></a>
+          </div>
           <a href="https://courses.cs.umbc.edu/471/papers/turing.html">
             <small>1950　/　《计算机器与智能》</small>
             <strong lang="en">Can machines<br><em class="think">think?<svg aria-hidden="true" viewBox="0 0 56 56"><path d="M20 12Q22 30 40 32Q22 34 20 52Q18 34 0 32Q18 30 20 12M43 0Q44 10 54 11Q44 12 43 22Q42 12 32 11Q42 10 43 0"/></svg></em></strong>
@@ -235,6 +236,19 @@
         </div>
         <div class="quote-controls" hidden>
           <button aria-label="上一则">←</button><output>01 / 04</output><button aria-label="下一则">→</button>
+        </div>
+        <div class="attention-tools" hidden inert>
+          <div class="attention-formula" lang="en" aria-label="Scaled dot-product attention">
+            <span>softmax<span class="bracket">(</span><i>Q</i><i>K</i><sup>T</sup> / √<i>d</i><sub>k</sub><span class="bracket">)</span> <i>V</i></span>
+            <div class="attention-output" aria-hidden="true"></div>
+          </div>
+          <div class="attention-heads" role="group" aria-label="选择注意力头"></div>
+          <div class="attention-detail">
+            <span>点词查看示例权重</span>
+            <div lang="en"></div>
+          </div>
+          <span class="sr-only" id="attention-help">点选标题里的单词查看它对五个词的注意力。切换注意力头可以比较不同的权重。数据由演示参数计算。</span>
+          <span class="sr-only" id="attention-values"></span>
         </div>
       </div>
     </section>
