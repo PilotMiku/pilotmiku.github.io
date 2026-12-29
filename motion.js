@@ -9,16 +9,12 @@
   function popAnimation(el) {
     let frames, duration = 770, delay = 0;
     if (el.matches(".project-list li")) {
-      const slot = [...el.parentNode.children].indexOf(el);
-      const side = slot % 2 ? 1 : -1;
-      const offset = mobile.matches ? 32 * side : -48 * side;
+      // Keep the cover in its own column throughout the entrance.
       frames = [
-        { opacity: 0, transform: `perspective(980px) translate(${offset}%,100px) rotateY(${side * 54}deg) rotate(${-side * 19}deg) scale(.6)` },
-        { opacity: 1, transform: `perspective(980px) translate(${side * 2}%, -8px) rotate(${side * 2}deg)`, offset: .72 },
+        { opacity: 0, transform: "perspective(980px) translateY(36px) rotateX(-10deg) scale(.97)" },
         { opacity: 1, transform: "none" }
       ];
-      duration = 930;
-      delay = mobile.matches ? 0 : (slot % 2) * 75;
+      duration = 520;
     } else if (el.matches(".profile-photo")) {
       frames = [
         { clipPath: "inset(46% 42% round 45px)", filter: "blur(13px)" },
@@ -59,7 +55,7 @@
       const visible = Math.min(start + height, bottom) - Math.max(start, top);
       const ratio = visible / Math.max(1, Math.min(height, bottom - top));
       const focused = el.contains(document.activeElement);
-      // Begin the longer card entrance as soon as its cover comes into view.
+      // Begin the card entrance as soon as its cover comes into view.
       const threshold = el.matches(".project-list li") ? .12 : .32;
       const show = focused || ratio >= (item.shown ? .03 : threshold);
       if (show === item.shown) {
@@ -109,23 +105,15 @@
   motion.addEventListener("change", configurePops);
   configurePops();
 
-  const projects = document.querySelector(".project-list");
-  projects.addEventListener("pointermove", event => {
-    if (event.pointerType !== "mouse" || motion.matches) return;
-    for (const card of projects.querySelectorAll(".project-card")) {
-      const bounds = card.getBoundingClientRect();
-      card.style.setProperty("--beam", (event.clientX - bounds.left) + "px " + (event.clientY - bounds.top) + "px");
-    }
-  });
-
   for (const card of document.querySelectorAll(".field-note, .project-card")) {
     const area = card.parentElement;
+    const [tiltX, tiltY] = card.matches(".project-card") ? [6, 8] : [14, 18];
     area.addEventListener("pointermove", event => {
       if (motion.matches || event.pointerType !== "mouse") return;
       const rect = area.getBoundingClientRect();
       const x = (event.clientX - rect.left) / rect.width;
       const y = (event.clientY - rect.top) / rect.height;
-      card.style.setProperty("--tilt", "rotateX(" + (0.5 - y) * 14 + "deg) rotateY(" + (x - 0.5) * 18 + "deg)");
+      card.style.setProperty("--tilt", "rotateX(" + (0.5 - y) * tiltX + "deg) rotateY(" + (x - 0.5) * tiltY + "deg)");
       card.style.setProperty("--glint", x * 100 + "% " + y * 100 + "%");
     });
     area.addEventListener("pointerleave", () => {

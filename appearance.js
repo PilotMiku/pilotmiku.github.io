@@ -1,7 +1,7 @@
 (() => {
   const root = document.documentElement;
   const system = matchMedia("(prefers-color-scheme: dark)");
-  const covers = new Map();
+  let darkCovers = [];
   let mode = "auto", tint = 45;
   try {
     mode = localStorage.getItem("mode") || mode;
@@ -10,9 +10,10 @@
   function apply() {
     const dark = mode === "auto" ? system.matches : mode === "dark";
     root.dataset.theme = dark ? "dark" : "light";
-    for (const [image, light] of covers) {
-      const src = dark ? image.dataset.darkSrc : light;
-      if (image.getAttribute("src") !== src) image.src = src;
+    // Keep responsive image selection native even when overriding the system theme.
+    const media = mode === "auto" ? system.media : dark ? "all" : "not all";
+    for (const source of darkCovers) {
+      if (source.media !== media) source.media = media;
     }
     root.style.setProperty("--density", tint / 100);
     document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b1422" : "#f4f7fb");
@@ -20,9 +21,7 @@
   apply();
   system.addEventListener("change", apply);
   document.addEventListener("DOMContentLoaded", () => {
-    for (const image of document.querySelectorAll("img[data-dark-src]")) {
-      covers.set(image, image.getAttribute("src"));
-    }
+    darkCovers = document.querySelectorAll('.project-cover source[media="(prefers-color-scheme: dark)"]');
     apply();
     const select = document.querySelector("#mode");
     if (!select) return;

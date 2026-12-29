@@ -3,10 +3,13 @@
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   for (const image of document.querySelectorAll(".project-cover img[data-fallback]")) {
     function useFallback() {
+      image.removeAttribute("srcset");
+      image.removeAttribute("sizes");
       image.src = image.dataset.fallback;
       image.alt = image.closest("a").getAttribute("aria-label");
     }
-    if (image.complete && !image.naturalWidth) useFallback();
+    // WebKit can report complete before a lazy image has a selected source.
+    if (image.currentSrc && image.complete && !image.naturalWidth) useFallback();
     else image.addEventListener("error", useFallback, { once: true });
   }
   const line = get("line");
@@ -59,6 +62,7 @@
   const sections = links.map(link => document.querySelector(link.hash));
   const progress = header.querySelector(".appearance");
   const timeline = document.querySelector(".timeline");
+  let currentSection;
   function markSection() {
     const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= innerHeight * .36);
     const distance = Math.max(1, document.documentElement.scrollHeight - innerHeight);
@@ -68,10 +72,12 @@
     const read = atBottom ? 1 : Math.max(0, scrollY / distance);
     progress.style.setProperty("--read", read * 360 + "deg");
     timeline.style.setProperty("--path", motion.matches ? 1 : fraction);
-    links.forEach((link, i) => {
-      if (i === (atBottom ? links.length - 1 : index)) link.setAttribute("aria-current", "location");
-      else link.removeAttribute("aria-current");
-    });
+    const active = atBottom ? links.at(-1) : links[index];
+    if (active !== currentSection) {
+      currentSection?.removeAttribute("aria-current");
+      active?.setAttribute("aria-current", "location");
+      currentSection = active;
+    }
   }
   addEventListener("scroll", markSection, { passive: true });
   addEventListener("resize", markSection);

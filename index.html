@@ -25,18 +25,18 @@
   <link rel="icon" href="./favicon.ico?v=3" sizes="16x16 32x32 48x48 64x64 128x128 256x256" type="image/x-icon">
   <link rel="icon" href="./images/mark.svg?v=3" type="image/svg+xml" sizes="any">
   <link rel="apple-touch-icon" href="./images/touch-icon.png?v=3" sizes="180x180">
-  <link rel="stylesheet" href="./styles.css?v=44">
+  <link rel="stylesheet" href="./styles.css?v=45">
   <script src="./config.js" defer></script>
   <script src="./photos.js?v=4" defer></script>
   <script src="./nav-glass.js?v=2" defer></script>
   <script src="./photo-orbit.js?v=3" defer></script>
   <script src="./script.js?v=10" defer></script>
-  <script src="./appearance.js?v=3"></script>
-  <script src="./home.js?v=8" defer></script>
+  <script src="./appearance.js?v=4"></script>
+  <script src="./home.js?v=9" defer></script>
   <script src="./attention.js?v=1" defer></script>
   <script src="./globe-data.js?v=1" defer></script>
   <script src="./globe.js?v=1" defer></script>
-  <script src="./motion.js?v=16" defer></script>
+  <script src="./motion.js?v=17" defer></script>
   <script src="./orbit.js?v=4" defer></script>
   <script src="./flight.js?v=8" defer></script>
   <script src="./clouds.js?v=1" defer></script>
@@ -170,42 +170,116 @@
         </details>
         <p id="gallery-status" class="sr-only" role="status" aria-live="polite"></p>
       </figure>
-      <p class="lens-link">焦距、光圈和景深有什么关系？<a href="https://pilotmiku.github.io/CamLensSim/">在 CamLensSim 中试一试 ↗</a></p>
+      <p class="lens-link">焦距和光圈如何影响景深？<a href="https://pilotmiku.github.io/CamLensSim/">在 CamLensSim 里试试 ↗</a></p>
     </section>
 
     <section id="projects" tabindex="-1" class="section wrap projects-section" aria-labelledby="projects-title">
       <div class="section-heading photo-heading">
         <h2 id="projects-title">开源项目</h2>
-        <a class="all-repos" href="https://github.com/PilotMiku?tab=repositories" target="_blank" rel="noopener noreferrer">全部仓库 ↗</a>
+        <a class="all-repos" href="https://github.com/PilotMiku?tab=repositories" target="_blank" rel="noopener noreferrer">更多仓库 ↗</a>
       </div>
       <ul class="project-list">
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim"><img src="./images/projects/camlenssim-home.jpg?v=3" alt="CamLensSim 的室内静物取景画面，右侧可调节焦距、光圈和对焦距离" width="1280" height="720" loading="lazy" decoding="async"></a>
-          <span class="project-label">三维摄影模拟器 · 光圈 / 焦距</span>
+          <a class="project-cover" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim">
+            <img src="./images/projects/camlenssim.webp" data-fallback="./images/projects/camlenssim.svg"
+                srcset="./images/projects/camlenssim-768.webp 768w, ./images/projects/camlenssim.webp 1280w"
+                sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                alt="CamLensSim 的取景框里，一只知更鸟停在树枝上，右侧显示 85 mm 镜头的光圈和对焦距离" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <span class="project-label">三维摄影模拟器</span>
           <h3>CamLensSim</h3>
-          <p>我把相机搬进了浏览器。固定机位，改变焦距、光圈和对焦距离，实时观察视角和景深的变化。</p>
-          <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CamLensSim">启动模拟器 ↗</a><a href="https://github.com/PilotMiku/CamLensSim" target="_blank" rel="noopener noreferrer" aria-label="查看 CamLensSim 的 GitHub 仓库">GitHub ↗</a></div>
+          <p>我把相机搬进了浏览器。试着改变焦距和光圈，看看构图和背景虚化怎么变。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://pilotmiku.github.io/CamLensSim/" target="_blank" rel="noopener noreferrer" aria-label="启动模拟器（CamLensSim）">启动模拟器 ↗</a>
+            <a href="https://github.com/PilotMiku/CamLensSim" target="_blank" rel="noopener noreferrer" aria-label="查看 CamLensSim 的 GitHub 仓库">GitHub ↗</a>
+          </div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas"><img src="./images/projects/cs-atlas-home.jpg?v=3" data-fallback="./images/projects/cs-atlas.svg?v=2" alt="CS Atlas 首页，环形行星下的宇航员、计算机学习地图和六个编程语言与平台入口" width="1280" height="720" loading="lazy" decoding="async"></a>
-          <span class="project-label">计算机学习地图 · 路线 / 实践</span>
+          <a class="project-cover" href="https://pilotmiku.github.io/KeyTrack/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 KeyTrack">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="./images/projects/keytrack-dark-768.webp 768w, ./images/projects/keytrack-dark.webp 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw">
+              <img src="./images/projects/keytrack.webp"
+                  srcset="./images/projects/keytrack-768.webp 768w, ./images/projects/keytrack.webp 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                  alt="KeyTrack 练习室，简谱下方标出对应的电脑按键，虚拟钢琴同步高亮目标琴键" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <span class="project-label">钢琴练习室</span>
+          <h3>KeyTrack</h3>
+          <p>用电脑键盘跟着简谱弹，也能接上 MIDI 键盘。遇到弹不顺的小节，就放慢速度循环练。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://pilotmiku.github.io/KeyTrack/" target="_blank" rel="noopener noreferrer" aria-label="去练琴（KeyTrack）">去练琴 ↗</a>
+            <a href="https://github.com/PilotMiku/KeyTrack" target="_blank" rel="noopener noreferrer" aria-label="查看 KeyTrack 的 GitHub 仓库">GitHub ↗</a>
+          </div>
+        </article></li>
+        <li><article class="project-card surface-content">
+          <a class="project-cover" href="https://a1q177.github.io/re-words/" target="_blank" rel="noopener noreferrer" aria-label="在线体验词页">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="./images/projects/re-words-dark-768.webp 768w, ./images/projects/re-words-dark.webp 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw">
+              <img src="./images/projects/re-words.webp"
+                  srcset="./images/projects/re-words-768.webp 768w, ./images/projects/re-words.webp 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                  alt="词页的学习主页，书架上有大学英语教材词汇和四、六级词书" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <span class="project-label">英语词书 · 和朋友一起开发</span>
+          <h3>词页 <small>re-words</small></h3>
+          <p>选一本四、六级词书，或导入自己的单词表。每次翻卡自测后，词页会安排下一次复习。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://a1q177.github.io/re-words/" target="_blank" rel="noopener noreferrer" aria-label="打开词页（re-words）">打开词页 ↗</a>
+            <a href="https://github.com/a1q177/re-words" target="_blank" rel="noopener noreferrer" aria-label="查看词页的 GitHub 仓库">GitHub ↗</a>
+          </div>
+        </article></li>
+        <li><article class="project-card surface-content">
+          <a class="project-cover" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas">
+            <img src="./images/projects/cs-atlas.webp" data-fallback="./images/projects/cs-atlas.svg?v=2"
+                srcset="./images/projects/cs-atlas-768.webp 768w, ./images/projects/cs-atlas.webp 1280w"
+                sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                alt="CS Atlas 的计算机学习地图，环形行星下方是六个编程语言与平台入口" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <span class="project-label">计算机学习地图</span>
           <h3>CS Atlas</h3>
-          <p>我把计算机课程串成了六个学习阶段。从写第一行代码，到尝试模型训练和 Agent 开发，都能找到练习和参考资料。</p>
-          <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="在线体验 CS Atlas">打开地图 ↗</a><a href="https://github.com/PilotMiku/CS_Atlas" target="_blank" rel="noopener noreferrer" aria-label="查看 CS_Atlas 的 GitHub 仓库">GitHub ↗</a></div>
+          <p>我把计算机课程分成六个阶段。从写第一行代码到训练模型，都配了练习和参考资料。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://pilotmiku.github.io/CS_Atlas/" target="_blank" rel="noopener noreferrer" aria-label="打开地图（CS Atlas）">打开地图 ↗</a>
+            <a href="https://github.com/PilotMiku/CS_Atlas" target="_blank" rel="noopener noreferrer" aria-label="查看 CS Atlas 的 GitHub 仓库">GitHub ↗</a>
+          </div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习"><img src="./images/projects/knowact.webp?v=4" data-dark-src="./images/projects/knowact-dark.webp?v=4" alt="知行学习概览，展示今日练习目标和高等数学、线性代数、英语四六级及学习资料入口" width="1280" height="720" loading="lazy" decoding="async"></a>
-          <span class="project-label">课程复习工具 · 练习 / 错题</span>
+          <a class="project-cover" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="在线体验知行学习">
+            <picture>
+              <source media="(prefers-color-scheme: dark)" srcset="./images/projects/knowact-dark-768.webp 768w, ./images/projects/knowact-dark.webp?v=5 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw">
+              <img src="./images/projects/knowact.webp?v=5"
+                  srcset="./images/projects/knowact-768.webp 768w, ./images/projects/knowact.webp?v=5 1280w"
+                  sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                  alt="知行学习概览，展示今日目标和高等数学、线性代数、普通化学、英语四六级等入口" width="1280" height="720" loading="lazy" decoding="async">
+            </picture>
+          </a>
+          <span class="project-label">课程复习工具</span>
           <h3>知行学习</h3>
-          <p>我想知道一道错题隔几天还能不能独立做出来。知行把章节练习、错题和复习安排放在了一起。</p>
-          <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="进入知行学习网站">开始练习 ↗</a><a href="https://github.com/PilotMiku/KnowActAcademy" target="_blank" rel="noopener noreferrer" aria-label="查看知行学习的 GitHub 仓库">GitHub ↗</a></div>
+          <p>一道错题，过几天还能独立做出来吗？我把章节练习、错题本和复习日历放在了一起。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://pilotmiku.github.io/KnowActAcademy/" target="_blank" rel="noopener noreferrer" aria-label="开始练习（知行学习）">开始练习 ↗</a>
+            <a href="https://github.com/PilotMiku/KnowActAcademy" target="_blank" rel="noopener noreferrer" aria-label="查看知行学习的 GitHub 仓库">GitHub ↗</a>
+          </div>
         </article></li>
         <li><article class="project-card surface-content">
-          <a class="project-cover" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer" aria-label="在线游玩新生"><img src="./images/projects/neus-freshmen.jpg" alt="新生游戏首页，东北大学校门前的迎新拱门和入学手记" width="1280" height="720" loading="lazy" decoding="async"></a>
-          <span class="project-label">网页版视觉小说 · 校园故事</span>
+          <a class="project-cover" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer" aria-label="在线体验新生">
+            <img src="./images/projects/neus-freshmen.webp"
+                srcset="./images/projects/neus-freshmen-768.webp 768w, ./images/projects/neus-freshmen.webp 1280w"
+                sizes="auto, (max-width: 700px) 92vw, (min-width: 1100px) 360px, 45vw"
+                alt="《新生》的入学手记，背景是东北大学校门，旁边贴着迎新拱门和校园湖畔的照片" width="1280" height="720" loading="lazy" decoding="async">
+          </a>
+          <span class="project-label">校园视觉小说</span>
           <h3>新生</h3>
-          <p>第一次一个人到东北大学报到，接着是军训、早八，还有班群里回不完的“收到”。我把开学到第一次心理班会的这段日子，写成了一部视觉小说。</p>
-          <div class="project-actions"><a class="project-demo" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer">在线游玩 ↗</a><a href="https://github.com/PilotMiku/NEUSfreshmen_Galgame" target="_blank" rel="noopener noreferrer" aria-label="查看新生的 GitHub 仓库">GitHub ↗</a></div>
+          <p>军训、早八，还有班群里回不完的「收到」。我把刚到东北大学的那段日子写成了视觉小说。</p>
+          <div class="project-actions">
+            <a class="project-demo" href="https://pilotmiku.github.io/NEUSfreshmen_Galgame/" target="_blank" rel="noopener noreferrer" aria-label="在线游玩（新生）">在线游玩 ↗</a>
+            <a href="https://github.com/PilotMiku/NEUSfreshmen_Galgame" target="_blank" rel="noopener noreferrer" aria-label="查看《新生》的 GitHub 仓库">GitHub ↗</a>
+          </div>
         </article></li>
       </ul>
     </section>
@@ -300,7 +374,7 @@
       <ol class="timeline">
         <li><span class="timeline-period">小学</span><h3>第一次用 Scratch</h3><p>小学的信息技术课上，老师带着我们用 Scratch 写程序。那是我第一次接触编程。</p><span class="award"><span aria-hidden="true">✧</span> 重庆市青少年创意编程决赛一等奖</span></li>
         <li><span class="timeline-period">初中</span><h3>接触信息学竞赛</h3><p>初中时做过一阵信息学竞赛题，后来因为学业紧张，暂时放下了。</p></li>
-        <li><span class="timeline-period">现在</span><h3>独立开发</h3><p>从镜头模拟到课程复习，我习惯把自己遇到的问题做成可以用的工具。</p></li>
+        <li><span class="timeline-period">现在</span><h3>独立开发与合作</h3><p>从镜头模拟到课程复习，我习惯把自己遇到的问题做成可以用的工具。最近还和朋友一起做了背单词的「词页」。</p></li>
       </ol>
     </section>
 
