@@ -530,8 +530,24 @@ main:focus, .section:focus { outline: none; }
   padding: 0;
   list-style: none;
 }
+.project-upcoming {
+  display: grid;
+  grid-column: 1 / -1;
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--control-line) 55%, var(--line));
+  background: radial-gradient(ellipse at center, var(--tint), transparent 75%);
+  color: var(--muted);
+  font-size: 20px;
+  font-weight: 650;
+}
+.project-upcoming svg { color: var(--accent); }
 @media (min-width: 1100px) {
   .project-list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .project-upcoming { grid-column: auto; }
 }
 .project-card {
   --card-padding: clamp(16px, 2vw, 20px);
@@ -1551,6 +1567,8 @@ main { overflow-x: clip; }
 .project-list li:nth-child(3) { --beam-color: #5180f7; }
 .project-list li:nth-child(4) { --beam-color: #9c64f7; }
 .project-list li:nth-child(6) { --beam-color: #fb8464; }
+.project-list li:nth-child(7) { --beam-color: #3885ff; }
+.project-list li:nth-child(8) { --beam-color: #8474fa; }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
   .project-card::before {
     content: "";
